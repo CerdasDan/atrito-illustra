@@ -329,6 +329,14 @@ KoDockWidgetTitleBar {
 QDockWidget {
   color: #f2f2f2;
 }
+/* Moldura de cada painel, como as janelas do Atrito Studio (o título desenha a parte de cima) */
+QDockWidget > QWidget {
+  border: 1px solid #0d0d0d;
+  border-top: 0px;
+}
+QDockWidget > KoDockWidgetTitleBar {
+  border: 0px;
+}
 
 QStatusBar {
   background-color: #353535;

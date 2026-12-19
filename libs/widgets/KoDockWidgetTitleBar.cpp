@@ -110,6 +110,12 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
         }
         QPainter p(this);
         p.fillRect(rect(), c.body);
+        // moldura do painel: contorno em cima e dos lados, com a luz por dentro
+        p.fillRect(0, 0, width(), 1, c.outline);
+        p.fillRect(0, 0, 1, height(), c.outline);
+        p.fillRect(width() - 1, 0, 1, height(), c.outline);
+        p.fillRect(1, 1, width() - 2, 1, c.light);
+        p.fillRect(1, 1, 1, height() - 2, c.light);
         p.fillRect(0, height() - 1, width(), 1, c.outline);
 
         const QRect label = d->titleLabel->geometry();
