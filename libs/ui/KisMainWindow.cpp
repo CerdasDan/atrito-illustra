@@ -58,6 +58,7 @@
 #include <kis_workspace_resource.h>
 #include <input/kis_input_manager.h>
 #include "dialogs/KisDlgCreateNewDocument.h"
+#include "dialogs/AtritoNewDocumentDialog.h" // Atrito Illustra
 #include "kis_selection_manager.h"
 #include "kis_icon_utils.h"
 #include <krecentfilesaction.h>
@@ -1905,6 +1906,14 @@ void KisMainWindow::showWelcomeScreen(bool show)
 
 void KisMainWindow::slotFileNew()
 {
+    // Atrito Illustra: abre a tela de novo documento do Illustra; o botão Avançado dela abre a do Krita
+    {
+        AtritoNewDocumentDialog atritoDialog(this);
+        atritoDialog.exec();
+        if (!atritoDialog.wantsAdvanced()) {
+            return;
+        }
+    }
     KisDlgCreateNewDocument* dlg = new KisDlgCreateNewDocument(this);
     dlg->exec();
     dlg->deleteLater();
