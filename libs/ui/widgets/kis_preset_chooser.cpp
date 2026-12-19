@@ -37,6 +37,10 @@
 #include <KisTagFilterResourceProxyModel.h>
 #include <KisResourceThumbnailCache.h>
 #include <KisResourceMetaDataModel.h>
+#include <AtritoLook.h>
+#include <QPainterPath>
+#include <QtMath>
+#include <random>
 
 
 /// The resource item delegate for rendering the resource preview
@@ -71,6 +75,109 @@ private:
     bool m_useDirtyPresets;
 };
 
+
+//-----------------------------------------------------------------------------
+// Atrito Illustra: a lista de pincéis do Atrito Studio. Cada linha tem o nome,
+// o número e uma prévia do traço desenhada como no Studio (brushStroke() em
+// atritopanels.cpp): pontas leves e meio firme. O tipo do traço sai do motor do
+// pincel e do nome; ainda não é o traço real do pincel.
+
+namespace {
+
+enum class AtritoStrokeKind { Hard, Soft, Dry };
+
+struct AtritoStrokeLook {
+    AtritoStrokeKind kind;
+    double size;     // espessura no meio do traço, em px
+    double minRatio; // espessura das pontas em relação ao meio
+};
+
+AtritoStrokeLook atritoStrokeLook(const QString &name, const QString &paintopId)
+{
+    const QString n = name.toLower();
+    auto has = [&n](std::initializer_list<const char *> words) {
+        for (const char *w : words) {
+            if (n.contains(QLatin1String(w))) return true;
+        }
+        return false;
+    };
+    if (paintopId == QLatin1String("hairybrush") || has({"bristle", "dry", "seco", "rough"})) {
+        return {AtritoStrokeKind::Dry, 8.0, 0.7};
+    }
+    if (paintopId == QLatin1String("sprayop") || paintopId == QLatin1String("particlebrush")
+        || has({"pencil", "lápis", "lapis", "charcoal", "chalk", "carv", "graphite", "crayon", "texture", "airbrush", "spray", "soft"})) {
+        const bool wide = has({"airbrush", "spray", "soft"});
+        return {AtritoStrokeKind::Soft, wide ? 11.0 : 2.4, wide ? 0.8 : 0.6};
+    }
+    if (has({"marker", "marcador", "flat", "block", "eraser", "fill"})) {
+        return {AtritoStrokeKind::Hard, 9.0, 1.0};
+    }
+    if (has({"ink", "nanquim", "fineliner", "pen", "caneta", "liner"})) {
+        return {AtritoStrokeKind::Hard, 4.0, 0.15};
+    }
+    return {AtritoStrokeKind::Hard, 5.0, 0.35};
+}
+
+QPixmap atritoStroke(const AtritoStrokeLook &look, int width, int height, const QColor &color, qreal dpr)
+{
+    static QHash<QString, QPixmap> cache;
+    const QString key = QStringLiteral("%1 %2 %3 %4 %5 %6 %7").arg(int(look.kind)).arg(look.size)
+        .arg(look.minRatio).arg(width).arg(height).arg(color.name()).arg(dpr);
+    auto it = cache.constFind(key);
+    if (it != cache.constEnd()) return it.value();
+
+    QPixmap result(qRound(width * dpr), qRound(height * dpr));
+    result.setDevicePixelRatio(dpr);
+    result.fill(Qt::transparent);
+    QPainter p(&result);
+    p.setRenderHint(QPainter::Antialiasing);
+
+    const double top = qBound(1.2, look.size, 15.0);
+    const double low = look.minRatio * top;
+    auto point = [&](double t) {
+        return QPointF(8 + t * (width - 16), height / 2.0 + 5.5 * std::sin(M_PI * 2 * t - 0.2));
+    };
+    auto widthAt = [&](double t) {
+        return low + (top - low) * std::pow(std::sin(M_PI * t), 0.6);
+    };
+
+    if (look.kind == AtritoStrokeKind::Hard) {
+        QPolygonF up, down;
+        for (int i = 0; i <= 60; i++) {
+            const double t = i / 60.0;
+            const QPointF c = point(t);
+            const QPointF d = point(qMin(1.0, t + 0.01)) - point(qMax(0.0, t - 0.01));
+            const double length = std::hypot(d.x(), d.y());
+            const QPointF normal(-d.y() / length, d.x() / length);
+            const double half = qMax(0.5, widthAt(t) / 2);
+            up << c + normal * half;
+            down.prepend(c - normal * half);
+        }
+        p.setPen(Qt::NoPen);
+        p.setBrush(color);
+        p.drawPolygon(up + down);
+    } else {
+        // macio: o grão do papel aparece; seco: fios compridos
+        std::minstd_rand random(7);
+        p.setPen(QPen(color, 0.9));
+        const int count = look.kind == AtritoStrokeKind::Dry ? 520 : 700;
+        for (int i = 0; i < count; i++) {
+            const double t = (random() % 10000) / 10000.0;
+            const double half = qMax(1.0, widthAt(t) / 2 + 0.4);
+            const double off = ((random() % 2000) / 1000.0 - 1) * half;
+            const QPointF c = point(t) + QPointF(0, off);
+            const double len = look.kind == AtritoStrokeKind::Dry ? 2.5 + (random() % 10) / 2.0
+                                                                  : 0.4 + (random() % 10) / 12.0;
+            p.drawLine(c, c + QPointF(len, 0));
+        }
+    }
+    p.end();
+    cache.insert(key, result);
+    return result;
+}
+
+} // namespace
+
 void KisPresetDelegate::paint(QPainter * painter, const QStyleOptionViewItem & option, const QModelIndex & index) const
 {
     painter->save();
@@ -85,6 +192,41 @@ void KisPresetDelegate::paint(QPainter * painter, const QStyleOptionViewItem & o
     }
 
     bool dirty = index.data(Qt::UserRole + KisAbstractResourceModel::Dirty).toBool();
+
+    // Atrito Illustra: no modo de lista, a linha do Atrito Studio
+    if (m_showText && AtritoLook::active()) {
+        const AtritoLook::Colors &c = AtritoLook::colors();
+        const QRect row = option.rect;
+        const bool on = option.state & QStyle::State_Selected;
+        const QColor fg = on ? QColor(Qt::white) : c.ink;
+        if (on) {
+            painter->fillRect(row, Qt::black);
+            painter->fillRect(row.adjusted(0, 1, 0, -1), c.active);
+            AtritoLook::drawLamp(*painter, QPoint(row.x() + 12, row.y() + 12));
+        } else if (option.state & QStyle::State_MouseOver) {
+            painter->fillRect(row, c.hover);
+        }
+        const QString name = index.data(Qt::UserRole + KisAbstractResourceModel::Name).toString().replace("_", " ")
+            + ((m_useDirtyPresets && dirty) ? QStringLiteral(" *") : QString());
+        const QString number = QString::number(index.row() + 1);
+        painter->setPen(fg);
+        const int textLeft = row.x() + (on ? 23 : 10);
+        const QRect nameRect(textLeft, row.y() + 2, row.width() - (textLeft - row.x()) - 40, 20);
+        painter->drawText(nameRect, Qt::AlignLeft | Qt::AlignVCenter,
+                          painter->fontMetrics().elidedText(name, Qt::ElideRight, nameRect.width()));
+        painter->drawText(QRect(row.x(), row.y() + 2, row.width() - 10, 20), Qt::AlignRight | Qt::AlignVCenter, number);
+
+        const QVariantMap metaData = index.data(Qt::UserRole + KisAbstractResourceModel::MetaData).toMap();
+        const AtritoStrokeLook look = atritoStrokeLook(name, metaData.value(QStringLiteral("paintopid")).toString());
+        const int strokeWidth = qMin(216, row.width() - 20);
+        const int strokeHeight = qMax(16, qMin(28, row.height() - 24));
+        if (strokeWidth > 40) {
+            const QPixmap stroke = atritoStroke(look, strokeWidth, strokeHeight, fg, painter->device()->devicePixelRatioF());
+            painter->drawPixmap(row.x() + (row.width() - strokeWidth) / 2, row.y() + 22, stroke);
+        }
+        painter->restore();
+        return;
+    }
 
     QImage preview = KisResourceThumbnailCache::instance()->getImage(index);
 
@@ -193,6 +335,12 @@ KisPresetChooser::KisPresetChooser(QWidget *parent)
     connect(m_chooser, &KisResourceItemChooser::listViewModeChanged, this, &KisPresetChooser::showHideBrushNames);
 
     m_mode = ViewMode::THUMBNAIL;
+    // Atrito Illustra: nos temas Atrito, a lista com prévia do traço vem primeiro
+    if (AtritoLook::active()) {
+        m_chooser->setRowHeight(54);
+        m_mode = ViewMode::DETAIL;
+        updateViewSettings();
+    }
 
     connect(KisConfigNotifier::instance(), SIGNAL(configChanged()),
             SLOT(notifyConfigChanged()));
