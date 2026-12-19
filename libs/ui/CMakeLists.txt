@@ -451,6 +451,7 @@ set(kritaui_LIB_SRCS
     thememanager.cpp
     AtritoWorkspaceTabs.cpp # Atrito Illustra
     AtritoScreenshots.cpp # Atrito Illustra
+    AtritoDocumentTabs.cpp # Atrito Illustra
 
     kis_mainwindow_observer.cpp
     KisViewManager.cpp

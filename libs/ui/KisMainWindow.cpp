@@ -138,6 +138,7 @@
 #include "KisResourceServerProvider.h"
 #include "AtritoWorkspaceTabs.h" // Atrito Illustra
 #include "AtritoScreenshots.h" // Atrito Illustra
+#include "AtritoDocumentTabs.h" // Atrito Illustra
 #include "kis_signal_compressor_with_param.h"
 #include "kis_statusbar.h"
 #include "KisView.h"
@@ -887,6 +888,7 @@ void KisMainWindow::showView(KisView *imageView, QMdiSubWindow *subwin)
         subwin->setOption(QMdiSubWindow::RubberBandMove, cfg.readEntry<int>("mdi_rubberband", cfg.useOpenGL()));
         subwin->setOption(QMdiSubWindow::RubberBandResize, cfg.readEntry<int>("mdi_rubberband", cfg.useOpenGL()));
         subwin->setWindowIcon(qApp->windowIcon());
+        AtritoDocumentTabs::install(d->mdiArea); // Atrito Illustra: aba do documento no estilo do Studio
 
 #ifdef Q_OS_MACOS
         connect(subwin, SIGNAL(destroyed()), SLOT(updateSubwindowFlags()));
