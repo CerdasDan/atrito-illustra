@@ -1,10 +1,6 @@
 
 # Atrito Illustra: sem os espaços de trabalho de animação e storyboard
 install( FILES  
-    # Atrito Illustra: os três espaços das abas (Ilustração, Quadrinhos, Pintura)
-    AtritoIlustracao.kws
-    AtritoQuadrinhos.kws
-    AtritoPintura.kws
     Big_Paint.kws
     Big_Paint_2.kws
     Big_Vector.kws

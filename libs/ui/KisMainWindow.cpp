@@ -137,6 +137,7 @@
 #include "KisPart.h"
 #include "KisResourceServerProvider.h"
 #include "AtritoWorkspaceTabs.h" // Atrito Illustra
+#include "AtritoScreenshots.h" // Atrito Illustra
 #include "kis_signal_compressor_with_param.h"
 #include "kis_statusbar.h"
 #include "KisView.h"
@@ -714,6 +715,7 @@ KisMainWindow::KisMainWindow(QUuid uuid)
         AtritoWorkspaceTabs *atritoTabs = new AtritoWorkspaceTabs(this);
         menuBar()->setCornerWidget(atritoTabs, Qt::TopRightCorner);
         connect(this, SIGNAL(themeChanged()), atritoTabs, SLOT(updateVisibility()));
+        AtritoScreenshots::startIfRequested(this);
     }
 
     this->winId(); // Ensures the native window has been created.

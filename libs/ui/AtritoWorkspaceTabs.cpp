@@ -8,10 +8,10 @@
 
 #include <AtritoLook.h>
 #include <KisMainWindow.h>
-#include <KoResourceServer.h>
 #include <kis_config.h>
-#include <kis_workspace_resource.h>
-#include <KisResourceServerProvider.h>
+
+#include <QDockWidget>
+#include <QTimer>
 
 #include <QHBoxLayout>
 #include <QPainter>
@@ -81,7 +81,8 @@ AtritoWorkspaceTabs::AtritoWorkspaceTabs(KisMainWindow *mainWindow)
     layout->setContentsMargins(0, 2, 4, 2);
     layout->setSpacing(4);
 
-    const QString current = KisConfig(true).readEntry<QString>("AtritoWorkspace", QString());
+    QString current = KisConfig(true).readEntry<QString>("AtritoWorkspace", QString());
+    if (!workspaceNames().contains(current)) current = workspaceNames().first();
     for (const QString &name : workspaceNames()) {
         AtritoWorkspaceTab *tab = new AtritoWorkspaceTab(name, this);
         tab->setChecked(name == current);
@@ -90,6 +91,8 @@ AtritoWorkspaceTabs::AtritoWorkspaceTabs(KisMainWindow *mainWindow)
         m_tabs << tab;
     }
     updateVisibility();
+    // Aplica o espaço guardado depois que a janela termina de montar os painéis
+    QTimer::singleShot(0, this, [this, current] { applyWorkspace(current); });
 }
 
 void AtritoWorkspaceTabs::updateVisibility()
@@ -100,15 +103,45 @@ void AtritoWorkspaceTabs::updateVisibility()
 void AtritoWorkspaceTabs::slotTabClicked()
 {
     AtritoWorkspaceTab *clicked = qobject_cast<AtritoWorkspaceTab *>(sender());
-    if (!clicked) return;
+    if (clicked) applyWorkspace(clicked->text());
+}
 
-    KoResourceServer<KisWorkspaceResource> *server = KisResourceServerProvider::instance()->workspaceServer();
-    KisWorkspaceResourceSP workspace = server->resource("", "", clicked->text());
-    if (workspace) {
-        m_mainWindow->restoreWorkspace(workspace);
-        KisConfig(false).writeEntry<QString>("AtritoWorkspace", clicked->text());
+QStringList AtritoWorkspaceTabs::docksFor(const QString &workspace)
+{
+    // Os painéis de cada espaço. A caixa de ferramentas e as opções da ferramenta ficam em todos.
+    const QStringList always = {QStringLiteral("ToolBox"), QStringLiteral("sharedtooldocker")};
+    if (workspace == QLatin1String("Quadrinhos")) {
+        return always + QStringList({QStringLiteral("KisLayerBox"), QStringLiteral("PresetDocker"),
+                                     QStringLiteral("OverviewDocker"), QStringLiteral("TextProperties"),
+                                     QStringLiteral("SmallColorSelector")});
+    }
+    if (workspace == QLatin1String("Pintura")) {
+        return always + QStringList({QStringLiteral("ColorSelectorNg"), QStringLiteral("PaletteDocker"),
+                                     QStringLiteral("DigitalMixer"), QStringLiteral("KisLayerBox"),
+                                     QStringLiteral("PresetDocker"), QStringLiteral("History")});
+    }
+    // Ilustração
+    return always + QStringList({QStringLiteral("ColorSelectorNg"), QStringLiteral("KisLayerBox"),
+                                 QStringLiteral("PresetDocker")});
+}
+
+void AtritoWorkspaceTabs::applyWorkspace(const QString &workspace)
+{
+    if (!workspaceNames().contains(workspace)) return;
+    const QStringList wanted = docksFor(workspace);
+    for (QDockWidget *dock : m_mainWindow->dockWidgets()) {
+        const bool show = wanted.contains(dock->objectName());
+        if (show) {
+            if (dock->isFloating()) dock->setFloating(false);
+            if (m_mainWindow->dockWidgetArea(dock) == Qt::NoDockWidgetArea) {
+                m_mainWindow->addDockWidget(dock->objectName() == QLatin1String("ToolBox")
+                                                ? Qt::LeftDockWidgetArea : Qt::RightDockWidgetArea, dock);
+            }
+        }
+        dock->setVisible(show);
     }
     for (AtritoWorkspaceTab *tab : m_tabs) {
-        tab->setChecked(workspace && tab == clicked);
+        tab->setChecked(tab->text() == workspace);
     }
+    KisConfig(false).writeEntry<QString>("AtritoWorkspace", workspace);
 }

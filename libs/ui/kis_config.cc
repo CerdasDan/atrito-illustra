@@ -4,6 +4,7 @@
  *  SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+#include <AtritoLook.h> // Atrito Illustra
 #include "kis_config.h"
 
 #include <QtGlobal>
@@ -1297,6 +1298,10 @@ void KisConfig::setScrollingCheckers(bool sc) const
 QColor KisConfig::canvasBorderColor(bool defaultValue) const
 {
     QColor color(QColor(128,128,128));
+    // Atrito Illustra: em volta da página, o cinza do palco do Atrito Studio
+    if (AtritoLook::active()) {
+        color = AtritoLook::colors().stage;
+    }
     return (defaultValue ? color : m_cfg.readEntry("canvasBorderColor", color));
 }
 

@@ -42,6 +42,12 @@ public:
     /// Os nomes dos espaços de trabalho (o nome do arquivo .kws, sem extensão, é igual)
     static QStringList workspaceNames();
 
+    /// Os painéis (pelo nome do objeto) que cada espaço mostra
+    static QStringList docksFor(const QString &workspace);
+
+    /// Mostra os painéis do espaço e esconde os outros
+    void applyWorkspace(const QString &workspace);
+
 public Q_SLOTS:
     /// Mostra as abas só nos temas Atrito
     void updateVisibility();

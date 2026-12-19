@@ -170,6 +170,39 @@ jobs:
           Pop-Location
           "PACKAGE=$name" >> $env:GITHUB_ENV
 
+      - name: Prints para conferência
+        # Abre o app empacotado e tira prints (AtritoScreenshots no código do app).
+        # Os prints vão para a branch atrito-prints, para o Claude conferir antes de entregar.
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $shots = "${{ github.workspace }}\shots"
+          New-Item -ItemType Directory -Force $shots | Out-Null
+          $bin = "${{ github.workspace }}\pkg\AtritoIllustra\bin"
+          "tradução pt_BR no pacote: $(Test-Path "$bin\locale\pt_BR\LC_MESSAGES\krita.mo")" | Out-File -Encoding utf8 "$shots\pacote.txt"
+          "idiomas no pacote: $((Get-ChildItem "$bin\locale" -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }) -join ', ')" | Out-File -Append -Encoding utf8 "$shots\pacote.txt"
+          $env:ATRITO_ILLUSTRA_SHOTS = $shots
+          $app = Start-Process -FilePath "$bin\krita.exe" -PassThru
+          $waited = 0
+          while ($waited -lt 360 -and -not (Test-Path "$shots\pronto.txt")) {
+            Start-Sleep -Seconds 5
+            $waited += 5
+            if ($app.HasExited) { "o app fechou sozinho (código $($app.ExitCode)) depois de $waited s" | Out-File -Append -Encoding utf8 "$shots\pacote.txt"; break }
+          }
+          "espera: $waited s" | Out-File -Append -Encoding utf8 "$shots\pacote.txt"
+          if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
+          Get-ChildItem "$env:APPDATA\Atrito\krita\*.log", "$env:LOCALAPPDATA\krita.log" -ErrorAction SilentlyContinue | Copy-Item -Destination $shots
+          "${{ github.ref_name }} ${{ github.sha }}" | Out-File -Encoding utf8 "$shots\origem.txt"
+          Push-Location $shots
+          git init -q
+          git checkout -q -b atrito-prints
+          git config user.name "atrito-ci"
+          git config user.email "atrito-ci@users.noreply.github.com"
+          git add -A
+          git commit -qm "Prints de ${{ github.ref_name }} (${{ github.sha }})"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" atrito-prints
+          Pop-Location
+
       - name: Guardar o zip
         uses: actions/upload-artifact@v4
         with:

@@ -23,6 +23,7 @@
 #include <kis_icon.h>
 #include <brushengine/kis_paintop_settings.h>
 #include "KisPopupButton.h"
+#include <AtritoLook.h> // Atrito Illustra
 
 struct KisPaintOpPresetsChooserPopup::Private
 {
@@ -46,6 +47,11 @@ KisPaintOpPresetsChooserPopup::KisPaintOpPresetsChooserPopup(QWidget * parent)
     QActionGroup *actionGroup = new QActionGroup(this);
 
     KisPresetChooser::ViewMode mode = (KisPresetChooser::ViewMode)KisConfig(true).presetChooserViewMode();
+    // Atrito Illustra: nos temas Atrito, a lista do Atrito Studio é o padrão (chave própria, para não
+    // herdar a configuração antiga do Krita)
+    if (AtritoLook::active()) {
+        mode = (KisPresetChooser::ViewMode)KisConfig(true).readEntry<int>("AtritoPresetChooserViewMode", KisPresetChooser::DETAIL);
+    }
 
     QAction* action = menu->addAction(KisIconUtils::loadIcon("view-preview"), i18n("Thumbnails"), this, SLOT(slotThumbnailMode()));
     action->setCheckable(true);
@@ -106,12 +112,14 @@ KisPaintOpPresetsChooserPopup::~KisPaintOpPresetsChooserPopup()
 void KisPaintOpPresetsChooserPopup::slotThumbnailMode()
 {
     KisConfig(false).setPresetChooserViewMode(KisPresetChooser::THUMBNAIL);
+    KisConfig(false).writeEntry<int>("AtritoPresetChooserViewMode", KisPresetChooser::THUMBNAIL); // Atrito Illustra
     m_d->uiWdgPaintOpPresets.wdgPresetChooser->setViewMode(KisPresetChooser::THUMBNAIL);
 }
 
 void KisPaintOpPresetsChooserPopup::slotDetailMode()
 {
     KisConfig(false).setPresetChooserViewMode(KisPresetChooser::DETAIL);
+    KisConfig(false).writeEntry<int>("AtritoPresetChooserViewMode", KisPresetChooser::DETAIL); // Atrito Illustra
     m_d->uiWdgPaintOpPresets.wdgPresetChooser->setViewMode(KisPresetChooser::DETAIL);
 }
 

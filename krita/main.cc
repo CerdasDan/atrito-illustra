@@ -396,6 +396,10 @@ extern "C" MAIN_EXPORT int MAIN_FN(int argc, char **argv)
         QSettings languageoverride(configPath.absoluteFilePath("klanguageoverridesrc"), QSettings::IniFormat);
         languageoverride.beginGroup("Language");
         language = languageoverride.value(qAppName(), "").toString();
+        // Atrito Illustra: o app abre em português, a menos que a pessoa escolha outro idioma
+        if (language.isEmpty()) {
+            language = QStringLiteral("pt_BR");
+        }
     }
 
     bool enableOpenGLDebug = false;
