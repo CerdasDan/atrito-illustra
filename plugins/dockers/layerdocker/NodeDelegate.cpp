@@ -7,6 +7,7 @@
 */
 #include "kis_config.h"
 #include "NodeDelegate.h"
+#include <AtritoLook.h>
 #include "kis_node_model.h"
 #include "NodeToolTip.h"
 #include "NodeView.h"
@@ -86,6 +87,18 @@ public:
     propForMousePos(const QModelIndex &index, const QPoint &mousePos, const QStyleOptionViewItem &option);
 };
 
+// Atrito Illustra: nos temas Atrito, a camada selecionada fica preta, com texto e
+// ícones brancos (o modo Selected do ícone vira branco em AtritoLook::pixelIcon)
+static bool atritoSelected(const QStyleOptionViewItem &option)
+{
+    return AtritoLook::active() && (option.state & QStyle::State_Selected);
+}
+
+static QIcon::Mode atritoIconMode(const QStyleOptionViewItem &option, QIcon::Mode mode)
+{
+    return (atritoSelected(option) && mode != QIcon::Disabled) ? QIcon::Selected : mode;
+}
+
 NodeDelegate::NodeDelegate(NodeView *view, QObject *parent)
     : QAbstractItemDelegate(parent)
     , d(new Private(this, view))
@@ -118,6 +131,12 @@ void NodeDelegate::paint(QPainter *p, const QStyleOptionViewItem &o, const QMode
         QStyleOptionViewItem option = getOptions(o, index);
         QStyle *style = option.widget ? option.widget->style() : QApplication::style();
         style->drawPrimitive(QStyle::PE_PanelItemViewItem, &option, p, option.widget);
+        if (atritoSelected(option)) {
+            p->fillRect(option.rect, Qt::black);
+            p->fillRect(option.rect.adjusted(0, 1, 0, -1), AtritoLook::colors().active);
+            option.palette.setColor(QPalette::Active, QPalette::Text, Qt::white);
+            option.palette.setColor(QPalette::Inactive, QPalette::Text, Qt::white);
+        }
 
         bool shouldGrayOut = index.data(KisNodeModel::ShouldGrayOutRole).toBool();
         if (shouldGrayOut) {
@@ -765,7 +784,7 @@ void NodeDelegate::drawIcons(QPainter *p, const QStyleOptionViewItem &option, co
                 p->fillRect(colorRect, index.data(KisNodeModel::LayerColorOverlayColorRole).value<QColor>());
                 p->drawRect(colorRect);
             } else {
-                p->drawPixmap(x, y, icon.pixmap(scm.iconSize(), QIcon::Normal));
+                p->drawPixmap(x, y, icon.pixmap(scm.iconSize(), atritoIconMode(option, QIcon::Normal)));
             }
             p->setOpacity(oldOpacity); // restore old opacity
         }
@@ -854,13 +873,13 @@ void NodeDelegate::drawVisibilityIcon(QPainter *p, const QStyleOptionViewItem &o
         p->setOpacity(0.35);
     }
 
-    QPixmap pixmapIcon(icon.pixmap(scm.visibilitySize(), QIcon::Active));
+    QPixmap pixmapIcon(icon.pixmap(scm.visibilitySize(), atritoIconMode(option, QIcon::Active)));
     p->drawPixmap(fitRect.x(), fitRect.center().y() - scm.visibilitySize() / 2, pixmapIcon);
 
     if (prop->isInStasis) {
         QPainter::CompositionMode prevComposition = p->compositionMode();
         p->setCompositionMode(QPainter::CompositionMode_HardLight);
-        pixmapIcon = icon.pixmap(scm.visibilitySize(), QIcon::Active);
+        pixmapIcon = icon.pixmap(scm.visibilitySize(), atritoIconMode(option, QIcon::Active));
         QBitmap mask = pixmapIcon.mask();
         pixmapIcon.fill(d->view->palette().color(QPalette::Highlight));
         pixmapIcon.setMask(mask);
@@ -884,8 +903,8 @@ void NodeDelegate::drawDecoration(QPainter *p, const QStyleOptionViewItem &optio
 
     if (!icon.isNull()) {
         QPixmap pixmap = icon.pixmap(scm.decorationSize(),
-                                     (option.state & QStyle::State_Enabled) ?
-                                     QIcon::Normal : QIcon::Disabled);
+                                     atritoIconMode(option, (option.state & QStyle::State_Enabled) ?
+                                     QIcon::Normal : QIcon::Disabled));
 
         QRect rc = decorationClickRect(option, index);
 
@@ -922,8 +941,8 @@ void NodeDelegate::drawExpandButton(QPainter *p, const QStyleOptionViewItem &opt
         "arrow-down" : ((option.direction == Qt::RightToLeft) ? "arrow-left" : "arrow-right");
     QIcon icon = KisIconUtils::loadIcon(iconName);
     QPixmap pixmap = icon.pixmap(rc.width(),
-                                 (option.state & QStyle::State_Enabled) ?
-                                 QIcon::Normal : QIcon::Disabled);
+                                 atritoIconMode(option, (option.state & QStyle::State_Enabled) ?
+                                 QIcon::Normal : QIcon::Disabled));
     p->drawPixmap(rc.bottomLeft()-QPoint(0, scm.decorationSize()-1), pixmap);
 }
 

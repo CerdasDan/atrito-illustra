@@ -172,6 +172,15 @@ public:
                 }
             }
         }
+        // ligado ou selecionado (fundo preto): no Cinza, os ícones escuros ficam brancos
+        if ((state == QIcon::On || mode == QIcon::Selected) && !graphite()) {
+            for (int y = 0; y < image.height(); y++) {
+                QRgb *line = reinterpret_cast<QRgb *>(image.scanLine(y));
+                for (int x = 0; x < image.width(); x++) {
+                    if (qAlpha(line[x])) line[x] = qRgba(255, 255, 255, 255);
+                }
+            }
+        }
         const QImage scaled = image.scaled(image.width() * side / grid, image.height() * side / grid,
                                            Qt::IgnoreAspectRatio, Qt::FastTransformation);
         QPixmap result(size);

@@ -27,7 +27,8 @@ QPushButton:disabled {
   color: #767676;
 }
 
-/* Botões de ferramenta: chapados até o mouse passar; ligados, afundados */
+/* Botões de ferramenta: chapados até o mouse passar; ligados, pretos com o ícone
+   branco, como no Atrito Studio (o ícone branco vem de AtritoLook::pixelIcon) */
 QToolButton {
   border: 1px solid transparent;
   border-radius: 0px;
@@ -41,10 +42,9 @@ QToolButton:hover {
   border-left-color: #f7f7f7;
 }
 QToolButton:pressed, QToolButton:checked, QToolButton:checked:hover {
-  background-color: #b5b5b5;
-  border: 1px solid #f7f7f7;
-  border-top-color: #000000;
-  border-left-color: #000000;
+  background-color: #1a1a1a;
+  border: 1px solid #000000;
+  color: #ffffff;
 }
 QToolButton:disabled {
   color: #767676;
@@ -170,6 +170,11 @@ QMenu::item:selected {
 }
 QMenu::item:disabled {
   color: #767676;
+}
+/* ícone de ação ligada no menu: fundo preto, para o ícone branco aparecer */
+QMenu::icon:checked {
+  background-color: #1a1a1a;
+  border: 1px solid #000000;
 }
 QMenu::separator {
   height: 1px;
