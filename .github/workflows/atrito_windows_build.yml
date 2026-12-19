@@ -155,8 +155,19 @@ jobs:
           python -u build-tools/ci-scripts/build-windows-package.py 2>&1 | Tee-Object -FilePath build-package.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $zip = Get-ChildItem -Filter "krita-x64-*.zip" | Where-Object { $_.Name -notlike "*-dbg.zip" } | Select-Object -First 1
-          $name = "AtritoIllustra-${{ github.ref_name }}-portable-win.zip"
-          Move-Item $zip.FullName $name
+          # Caminhos curtos: o Windows não descompacta arquivos com caminho acima de 260 caracteres.
+          # Pasta de dentro "AtritoIllustra" e sem os estilos do Qt Quick que o app não usa
+          # (o main.cc fixa o estilo Fusion).
+          7z x $zip.FullName -o"pkg" | Out-Null
+          $inner = Get-ChildItem pkg -Directory | Select-Object -First 1
+          Rename-Item $inner.FullName "AtritoIllustra"
+          foreach ($style in 'FluentWinUI3','Material','Universal','Imagine') {
+            Remove-Item -Recurse -Force "pkg\AtritoIllustra\bin\qml\QtQuick\Controls\$style" -ErrorAction SilentlyContinue
+          }
+          $name = "AtritoIllustra-${{ github.ref_name }}-win.zip"
+          Push-Location pkg
+          7z a -tzip -mx=7 "..\$name" AtritoIllustra | Out-Null
+          Pop-Location
           "PACKAGE=$name" >> $env:GITHUB_ENV
 
       - name: Guardar o zip
@@ -176,7 +187,7 @@ jobs:
           files: ${{ env.PACKAGE }}
           body: |
             Build de teste da branch `${{ github.ref_name }}` (commit ${{ env.CI_COMMIT_SHORT_SHA }}).
-            Baixe o zip, descompacte e abra `bin\krita.exe`.
+            Baixe o zip, descompacte e abra `AtritoIllustra\bin\krita.exe`.
 
       - name: Logs
         if: always()

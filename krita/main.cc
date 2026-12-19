@@ -246,6 +246,12 @@ extern "C" MAIN_EXPORT int MAIN_FN(int argc, char **argv)
     if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) {
         qputenv("QT_QPA_PLATFORM", "windows:darkmode=1");
     }
+    // Atrito Illustra: as telas em QML usam o estilo Fusion, o mesmo da interface.
+    // Assim o pacote não precisa dos outros estilos do Qt Quick (FluentWinUI3 etc.),
+    // que têm caminhos de arquivo longos demais para o Windows descompactar.
+    if (!qEnvironmentVariableIsSet("QT_QUICK_CONTROLS_STYLE")) {
+        qputenv("QT_QUICK_CONTROLS_STYLE", "Fusion");
+    }
 #endif
 
     // Workaround a bug in QNetworkManager
