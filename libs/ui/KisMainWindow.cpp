@@ -135,6 +135,7 @@
 #include "kis_paintop_box.h"
 #include "KisPart.h"
 #include "KisResourceServerProvider.h"
+#include "AtritoWorkspaceTabs.h" // Atrito Illustra
 #include "kis_signal_compressor_with_param.h"
 #include "kis_statusbar.h"
 #include "KisView.h"
@@ -705,6 +706,13 @@ KisMainWindow::KisMainWindow(QUuid uuid)
         }
         cfg.writeEntry("CanvasOnlyActive", false);
         menuBar()->setVisible(true);
+    }
+
+    // Atrito Illustra: espaços de trabalho como abas na barra de menus (só nos temas Atrito)
+    {
+        AtritoWorkspaceTabs *atritoTabs = new AtritoWorkspaceTabs(this);
+        menuBar()->setCornerWidget(atritoTabs, Qt::TopRightCorner);
+        connect(this, SIGNAL(themeChanged()), atritoTabs, SLOT(updateVisibility()));
     }
 
     this->winId(); // Ensures the native window has been created.

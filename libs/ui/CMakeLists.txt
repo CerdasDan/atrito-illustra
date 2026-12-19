@@ -448,6 +448,7 @@ set(kritaui_LIB_SRCS
     KisImportExportAdditionalChecks.cpp
 
     thememanager.cpp
+    AtritoWorkspaceTabs.cpp # Atrito Illustra
 
     kis_mainwindow_observer.cpp
     KisViewManager.cpp
