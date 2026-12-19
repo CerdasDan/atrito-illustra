@@ -26,6 +26,8 @@
 
 #include <KSqueezedTextLabel>
 
+#include <AtritoLook.h>
+
 static inline bool hasFeature(const QDockWidget *dockwidget, QDockWidget::DockWidgetFeature feature)
 {
     return (dockwidget->features() & feature) == feature;
@@ -89,6 +91,38 @@ KoDockWidgetTitleBar::~KoDockWidgetTitleBar()
 
 void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
 {
+    // Atrito Illustra: barra listrada com o título no meio, em Boldonse,
+    // como os painéis do Atrito Studio
+    if (AtritoLook::active()) {
+        QFont titleFont(QStringLiteral("Boldonse"));
+        titleFont.setPixelSize(11);
+        if (d->titleLabel->font() != titleFont) d->titleLabel->setFont(titleFont);
+        if (d->titleLabel->alignment() != Qt::AlignCenter) d->titleLabel->setAlignment(Qt::AlignCenter);
+
+        const AtritoLook::Colors &c = AtritoLook::colors();
+        QPainter p(this);
+        p.fillRect(rect(), c.body);
+        p.fillRect(0, height() - 1, width(), 1, c.outline);
+
+        const QRect label = d->titleLabel->geometry();
+        const QFontMetrics fm(d->titleLabel->font());
+        const int textWidth = qMin(label.width(), fm.horizontalAdvance(d->titleLabel->text()));
+        const int textLeft = label.left() + (label.width() - textWidth) / 2;
+        const QRect stripes(label.left(), 0, label.width(), height() - 1);
+        if (textWidth > 0) {
+            AtritoLook::drawStripes(p, QRect(stripes.left(), stripes.top(), qMax(0, textLeft - 8 - stripes.left()), stripes.height()), c.ink);
+            const int rightStart = textLeft + textWidth + 8;
+            AtritoLook::drawStripes(p, QRect(rightStart, stripes.top(), qMax(0, stripes.right() - rightStart), stripes.height()), c.ink);
+        } else {
+            AtritoLook::drawStripes(p, stripes, c.ink);
+        }
+        return;
+    }
+    if (d->titleLabel->alignment() != (Qt::AlignLeft | Qt::AlignVCenter)) {
+        d->titleLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+        d->titleLabel->setFont(font());
+    }
+
     QStylePainter p(this);
 
     QDockWidget *q = qobject_cast<QDockWidget*>(parentWidget());

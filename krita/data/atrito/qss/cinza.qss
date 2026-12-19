@@ -1,0 +1,342 @@
+/* ---------------------------------------------------------------------------
+   Atrito para o Krita: relevos cinza, como nos programas de pintura dos anos 90.
+   Tradução de stuff/config/qss/Medium/less/atrito/atrito.less (Atrito Studio).
+   Gerado por ferramentas/gerar_tema.py: edite o modelo, não o .qss.
+   O amarelo da marca aparece em pequenos detalhes, sempre sobre preto.
+   --------------------------------------------------------------------------- */
+
+/* Botões: relevo para fora; ligado ou apertado, preto */
+QPushButton {
+  border: 2px solid #878787;
+  border-top-color: #f7f7f7;
+  border-left-color: #f7f7f7;
+  border-radius: 0px;
+  background-color: #cfcfcf;
+  color: #111111;
+  padding: 3px 12px;
+}
+QPushButton:hover {
+  background-color: #e2e2e2;
+}
+QPushButton:pressed, QPushButton:checked, QPushButton:checked:hover {
+  background-color: #1a1a1a;
+  border: 2px solid #000000;
+  color: #ffffff;
+}
+QPushButton:disabled {
+  color: #767676;
+}
+
+/* Botões de ferramenta: chapados até o mouse passar; ligados, afundados */
+QToolButton {
+  border: 1px solid transparent;
+  border-radius: 0px;
+  background-color: transparent;
+  color: #111111;
+}
+QToolButton:hover {
+  background-color: #e2e2e2;
+  border: 1px solid #878787;
+  border-top-color: #f7f7f7;
+  border-left-color: #f7f7f7;
+}
+QToolButton:pressed, QToolButton:checked, QToolButton:checked:hover {
+  background-color: #b5b5b5;
+  border: 1px solid #f7f7f7;
+  border-top-color: #000000;
+  border-left-color: #000000;
+}
+QToolButton:disabled {
+  color: #767676;
+}
+QToolButton::menu-indicator {
+  image: url(:/atrito/qss/seta_baixo_preta.svg);
+  subcontrol-position: bottom right;
+  subcontrol-origin: padding;
+  width: 7px;
+  height: 4px;
+}
+QToolButton[popupMode="1"] {
+  padding-right: 10px;
+}
+QToolButton::menu-button {
+  border: 0px;
+  background-color: transparent;
+  width: 10px;
+}
+QToolButton::menu-arrow {
+  image: url(:/atrito/qss/seta_baixo_preta.svg);
+  width: 7px;
+  height: 4px;
+}
+
+/* Setinhas dos campos de número e das listas */
+QAbstractSpinBox::up-button, QAbstractSpinBox::down-button {
+  border: 0px;
+  background-color: transparent;
+  width: 12px;
+}
+QAbstractSpinBox::up-arrow {
+  image: url(:/atrito/qss/seta_cima_preta.svg);
+  width: 7px;
+  height: 4px;
+}
+QAbstractSpinBox::down-arrow {
+  image: url(:/atrito/qss/seta_baixo_preta.svg);
+  width: 7px;
+  height: 4px;
+}
+
+/* Listas de escolha */
+QComboBox {
+  border: 2px solid #878787;
+  border-top-color: #f7f7f7;
+  border-left-color: #f7f7f7;
+  border-radius: 0px;
+  background-color: #cfcfcf;
+  color: #111111;
+  padding: 1px 6px;
+}
+QComboBox:hover {
+  background-color: #e2e2e2;
+}
+QComboBox:disabled {
+  color: #767676;
+}
+QComboBox::drop-down {
+  border: 0px;
+  width: 16px;
+}
+QComboBox::down-arrow {
+  image: url(:/atrito/qss/seta_baixo_preta.svg);
+  width: 7px;
+  height: 4px;
+}
+QComboBox QAbstractItemView {
+  background-color: #ffffff;
+  color: #111111;
+  border: 1px solid #111111;
+  selection-background-color: #1a1a1a;
+  selection-color: #ffffff;
+}
+
+/* Onde se escreve: relevo para dentro, fundo de "poço" */
+QLineEdit, QAbstractSpinBox, QTextEdit, QPlainTextEdit, QTextBrowser {
+  border: 1px solid #f7f7f7;
+  border-top-color: #000000;
+  border-left-color: #000000;
+  border-radius: 0px;
+  background-color: #ffffff;
+  color: #111111;
+  selection-background-color: #1a1a1a;
+  selection-color: #ffffff;
+}
+/* Réguas de número do Krita (opacidade, tamanho): o preenchimento é a cor de
+   seleção do campo */
+KisSliderSpinBox, KisDoubleSliderSpinBox {
+  selection-background-color: #1a1a1a;
+  selection-color: #ffffff;
+}
+QLineEdit:disabled, QAbstractSpinBox:disabled {
+  color: #767676;
+  background-color: #cfcfcf;
+}
+
+/* Menus */
+QMenuBar {
+  background-color: #cfcfcf;
+  color: #111111;
+  border-bottom: 1px solid #111111;
+}
+QMenuBar::item {
+  background-color: transparent;
+  padding: 4px 9px;
+}
+QMenuBar::item:selected, QMenuBar::item:pressed {
+  background-color: #1a1a1a;
+  color: #ffffff;
+}
+QMenu {
+  background-color: #cfcfcf;
+  border: 1px solid #111111;
+  color: #111111;
+}
+QMenu::item {
+  padding: 4px 24px 4px 24px;
+}
+QMenu::item:selected {
+  background-color: #1a1a1a;
+  color: #ffffff;
+}
+QMenu::item:disabled {
+  color: #767676;
+}
+QMenu::separator {
+  height: 1px;
+  background-color: #878787;
+  margin: 3px 6px;
+}
+
+/* Dicas: pretas nos dois temas; o amarelo só vai sobre preto */
+QToolTip {
+  background-color: #000000;
+  border: 1px solid #878787;
+  color: #ffffff;
+  padding: 4px;
+}
+
+/* Abas */
+QTabBar::tab {
+  background-color: #cfcfcf;
+  color: #111111;
+  border: 1px solid #111111;
+  border-radius: 0px;
+  padding: 3px 10px;
+  margin-right: -1px;
+}
+QTabBar::tab:hover {
+  background-color: #e2e2e2;
+}
+QTabBar::tab:selected {
+  background-color: #1a1a1a;
+  color: #ffffff;
+}
+QTabWidget::pane {
+  border: 1px solid #111111;
+}
+
+/* Barras de rolagem: canaleta lisa, alça com contorno, sem setas */
+QScrollBar:vertical {
+  background-color: #b5b5b5;
+  width: 11px;
+  margin: 0px;
+}
+QScrollBar:horizontal {
+  background-color: #b5b5b5;
+  height: 11px;
+  margin: 0px;
+}
+QScrollBar::handle {
+  background-color: #cfcfcf;
+  border: 1px solid #111111;
+  border-radius: 0px;
+  margin: 1px;
+}
+QScrollBar::handle:vertical {
+  min-height: 24px;
+}
+QScrollBar::handle:horizontal {
+  min-width: 24px;
+}
+QScrollBar::handle:hover {
+  background-color: #e2e2e2;
+}
+QScrollBar::handle:pressed {
+  background-color: #878787;
+}
+QScrollBar::add-line, QScrollBar::sub-line {
+  width: 0px;
+  height: 0px;
+}
+QScrollBar::add-page, QScrollBar::sub-page {
+  background: none;
+}
+
+/* Caixas de marcar: quadradas; marcada, preta */
+QCheckBox::indicator, QGroupBox::indicator {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #111111;
+  border-radius: 0px;
+  background-color: #ffffff;
+}
+QCheckBox::indicator:checked, QGroupBox::indicator:checked {
+  background-color: #000000;
+  border: 1px solid #111111;
+}
+QCheckBox::indicator:disabled {
+  border-color: #767676;
+}
+
+/* Réguas deslizantes */
+QSlider::groove:horizontal {
+  height: 2px;
+  background-color: #111111;
+}
+QSlider::groove:vertical {
+  width: 2px;
+  background-color: #111111;
+}
+QSlider::handle {
+  background-color: #cfcfcf;
+  border: 2px solid #878787;
+  border-top-color: #f7f7f7;
+  border-left-color: #f7f7f7;
+  border-radius: 0px;
+  width: 10px;
+  height: 14px;
+  margin: -7px 0px;
+}
+QSlider::handle:vertical {
+  width: 14px;
+  height: 10px;
+  margin: 0px -7px;
+}
+
+QProgressBar {
+  border: 1px solid #111111;
+  border-radius: 0px;
+  background-color: #cfcfcf;
+  color: #111111;
+  text-align: center;
+}
+QProgressBar::chunk {
+  background-color: #111111;
+}
+
+/* Cabeçalhos de tabela, como botões */
+QHeaderView::section {
+  background-color: #cfcfcf;
+  color: #111111;
+  border: 1px solid #878787;
+  border-top-color: #f7f7f7;
+  border-left-color: #f7f7f7;
+  padding: 2px 6px;
+}
+
+QGroupBox {
+  border: 1px solid #878787;
+  margin-top: 14px;
+  padding-top: 4px;
+}
+QGroupBox::title {
+  subcontrol-origin: margin;
+  left: 8px;
+  padding: 0px 4px;
+  color: #111111;
+}
+
+/* Títulos dos painéis (dockers) */
+KoDockWidgetTitleBar {
+  background-color: #cfcfcf;
+  border-bottom: 1px solid #111111;
+}
+QDockWidget {
+  color: #111111;
+}
+
+QStatusBar {
+  background-color: #cfcfcf;
+  color: #111111;
+  border-top: 1px solid #111111;
+}
+
+QSplitter::handle {
+  background-color: #b5b5b5;
+}
+/* Mesa pontilhada entre os painéis, como no Atrito Studio */
+QMainWindow::separator {
+  background-image: url(:/atrito/qss/mesa_cinza.png);
+  width: 6px;
+  height: 6px;
+}

@@ -13,6 +13,7 @@
  * ============================================================ */
 
 #include "thememanager.h"
+#include <AtritoLook.h>
 // Qt includes
 
 #include <QStringList>
@@ -135,6 +136,8 @@ void ThemeManager::slotChangePalette()
 {
     if (currentThemeName() == "System") {
         qApp->setPalette(QPalette());
+        qApp->setProperty("KDE_COLOR_SCHEME_PATH", QString());
+        AtritoLook::applyStyleSheet(); // Atrito Illustra: tira os relevos do Atrito
         Q_EMIT signalThemeChanged();
         return;
     }
@@ -190,6 +193,8 @@ void ThemeManager::slotChangePalette()
     // hint for the style to synchronize the color scheme with the window manager/compositor
     qApp->setProperty("KDE_COLOR_SCHEME_PATH", filename);
     qApp->setPalette(palette);
+    // Atrito Illustra: relevos de anos 90 nos temas Atrito (folha de estilo em krita/data/atrito/qss)
+    AtritoLook::applyStyleSheet();
     KisConfigNotifier::instance()->notifyColorThemeChanged(filename);
 
     Q_EMIT signalThemeChanged();

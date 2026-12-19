@@ -1,10 +1,20 @@
 <!DOCTYPE RCC>
 <!--
-  Atrito Illustra: fontes do Atrito (SIL Open Font License 1.1)
+  Atrito Illustra: fontes do Atrito (SIL Open Font License 1.1) e folhas de estilo dos temas
 -->
 <RCC version="1.0">
     <qresource prefix="/atrito/fonts">
         <file alias="Aleo-Regular.ttf">fonts/Aleo-Regular.ttf</file>
         <file alias="Boldonse-Regular.ttf">fonts/Boldonse-Regular.ttf</file>
+    </qresource>
+    <qresource prefix="/atrito/qss">
+        <file alias="cinza.qss">qss/cinza.qss</file>
+        <file alias="grafite.qss">qss/grafite.qss</file>
+        <file alias="seta_baixo_preta.svg">qss/seta_baixo_preta.svg</file>
+        <file alias="seta_baixo_clara.svg">qss/seta_baixo_clara.svg</file>
+        <file alias="seta_cima_preta.svg">qss/seta_cima_preta.svg</file>
+        <file alias="seta_cima_clara.svg">qss/seta_cima_clara.svg</file>
+        <file alias="mesa_cinza.png">qss/mesa_cinza.png</file>
+        <file alias="mesa_grafite.png">qss/mesa_grafite.png</file>
     </qresource>
 </RCC>
