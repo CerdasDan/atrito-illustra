@@ -100,6 +100,14 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
         if (d->titleLabel->alignment() != Qt::AlignCenter) d->titleLabel->setAlignment(Qt::AlignCenter);
 
         const AtritoLook::Colors &c = AtritoLook::colors();
+        // título na cor da tinta (o Krita deixava cinza, como se estivesse desligado)
+        if (d->titleLabel->palette().color(QPalette::WindowText) != c.ink) {
+            QPalette pal = d->titleLabel->palette();
+            for (QPalette::ColorGroup g : {QPalette::Active, QPalette::Inactive, QPalette::Disabled}) {
+                pal.setColor(g, QPalette::WindowText, c.ink);
+            }
+            d->titleLabel->setPalette(pal);
+        }
         QPainter p(this);
         p.fillRect(rect(), c.body);
         p.fillRect(0, height() - 1, width(), 1, c.outline);

@@ -4,6 +4,7 @@
  *  SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
+#include <AtritoLook.h> // Atrito Illustra
 #include "presetdocker_dock.h"
 
 #include <QHBoxLayout>
@@ -27,7 +28,8 @@ PresetDockerDock::PresetDockerDock( )
 {
     m_presetChooser = new KisPaintOpPresetsChooserPopup(this);
     m_presetChooser->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
-    m_presetChooser->setResponsiveness(true);
+    // Atrito Illustra: nos temas Atrito a lista fica sempre na vertical, como no Atrito Studio
+    m_presetChooser->setResponsiveness(!AtritoLook::active());
     setWidget(m_presetChooser);
 }
 

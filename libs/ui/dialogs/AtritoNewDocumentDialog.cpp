@@ -91,9 +91,9 @@ protected:
         p.setPen(on ? QColor(Qt::white) : c.ink);
         if (m_alignLeft) {
             if (on) AtritoLook::drawLamp(p, QPoint(16, height() / 2));
-            p.drawText(rect().adjusted(28, 0, -6, 0), Qt::AlignVCenter | Qt::AlignLeft | Qt::TextSingleLine, text());
+            p.drawText(rect().adjusted(28, 0, -6, 0), Qt::AlignVCenter | Qt::AlignLeft | Qt::TextSingleLine | Qt::TextHideMnemonic, text());
         } else {
-            const int textWidth = fontMetrics().horizontalAdvance(text());
+            const int textWidth = fontMetrics().horizontalAdvance(QString(text()).remove(QLatin1Char('&')));
             QRect area = rect();
             if (on) {
                 const int left = (width() - textWidth - 12) / 2;
@@ -101,7 +101,7 @@ protected:
                 area.setLeft(left + 12);
                 area.setWidth(textWidth + 2);
             }
-            p.drawText(area, Qt::AlignCenter | Qt::TextSingleLine, text());
+            p.drawText(area, Qt::AlignCenter | Qt::TextSingleLine | Qt::TextHideMnemonic, text());
         }
     }
 
@@ -119,7 +119,9 @@ public:
         setCheckable(true);
         setFocusPolicy(Qt::TabFocus);
         setAttribute(Qt::WA_Hover);
-        setFixedSize(180, 214);
+        setFixedHeight(214);
+        setMinimumWidth(140);
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         setToolTip(preset.note);
     }
 
@@ -211,6 +213,7 @@ AtritoNewDocumentDialog::AtritoNewDocumentDialog(QWidget *parent)
     setWindowTitle(QStringLiteral("Novo documento"));
     setWindowModality(Qt::WindowModal);
     resize(1100, 700);
+    setMinimumSize(900, 600);
 
     QVBoxLayout *main = new QVBoxLayout(this);
     main->setContentsMargins(12, 12, 12, 10);
@@ -254,11 +257,13 @@ AtritoNewDocumentDialog::AtritoNewDocumentDialog(QWidget *parent)
 
     QScrollArea *scroll = new QScrollArea(this);
     scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     QWidget *cards = new QWidget(scroll);
     m_presetGrid = new QGridLayout(cards);
     m_presetGrid->setContentsMargins(10, 10, 10, 10);
     m_presetGrid->setSpacing(10);
-    m_presetGrid->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+    m_presetGrid->setAlignment(Qt::AlignTop);
+    for (int column = 0; column < 3; ++column) m_presetGrid->setColumnStretch(column, 1);
     scroll->setWidget(cards);
     center->addWidget(scroll, 1);
     body->addLayout(center, 1);

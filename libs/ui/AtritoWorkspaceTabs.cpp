@@ -28,7 +28,7 @@ AtritoWorkspaceTab::AtritoWorkspaceTab(const QString &text, QWidget *parent)
 QSize AtritoWorkspaceTab::sizeHint() const
 {
     // espaço para a lâmpada quando ligado
-    return QSize(fontMetrics().horizontalAdvance(text()) + 28 + 15, 24);
+    return QSize(fontMetrics().horizontalAdvance(QString(text()).remove(QLatin1Char('&'))) + 28 + 15, 24);
 }
 
 void AtritoWorkspaceTab::paintEvent(QPaintEvent *)
@@ -47,7 +47,7 @@ void AtritoWorkspaceTab::paintEvent(QPaintEvent *)
         AtritoLook::drawLamp(p, QPoint(12, height() / 2));
         area.setLeft(22);
     }
-    p.drawText(area, Qt::AlignCenter | Qt::TextSingleLine, text());
+    p.drawText(area, Qt::AlignCenter | Qt::TextSingleLine | Qt::TextHideMnemonic, text());
 }
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
@@ -103,7 +103,7 @@ void AtritoWorkspaceTabs::updateVisibility()
 void AtritoWorkspaceTabs::slotTabClicked()
 {
     AtritoWorkspaceTab *clicked = qobject_cast<AtritoWorkspaceTab *>(sender());
-    if (clicked) applyWorkspace(clicked->text());
+    if (clicked) applyWorkspace(QString(clicked->text()).remove(QLatin1Char('&')));
 }
 
 QStringList AtritoWorkspaceTabs::docksFor(const QString &workspace)
@@ -141,7 +141,7 @@ void AtritoWorkspaceTabs::applyWorkspace(const QString &workspace)
         dock->setVisible(show);
     }
     for (AtritoWorkspaceTab *tab : m_tabs) {
-        tab->setChecked(tab->text() == workspace);
+        tab->setChecked(QString(tab->text()).remove(QLatin1Char('&')) == workspace);
     }
     KisConfig(false).writeEntry<QString>("AtritoWorkspace", workspace);
 }

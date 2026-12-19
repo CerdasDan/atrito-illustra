@@ -9,10 +9,10 @@
 #include "AtritoWorkspaceTabs.h"
 #include "KisMainWindow.h"
 #include "dialogs/AtritoNewDocumentDialog.h"
+#include "thememanager.h"
 
 #include <KLocalizedString>
 #include <QAbstractButton>
-#include <QAction>
 #include <QApplication>
 #include <QDir>
 #include <QDockWidget>
@@ -41,6 +41,11 @@ AtritoScreenshots::AtritoScreenshots(KisMainWindow *mainWindow, const QString &f
     auto add = [this](int delayMs, std::function<void()> step) { m_steps.append({delayMs, step}); };
 
     add(20000, [this] {
+        // a tela do servidor é pequena (1024 × 768); a janela fica num tamanho de monitor comum
+        m_mainWindow->showNormal();
+        m_mainWindow->resize(1600, 900);
+    });
+    add(2000, [this] {
         note(QStringLiteral("idiomas: %1").arg(KLocalizedString::languages().join(QLatin1Char(','))));
         note(QStringLiteral("fonte: %1").arg(QFontInfo(qApp->font()).family()));
         if (QWidget *modal = qApp->activeModalWidget()) shoot(QStringLiteral("00-janela-aberta"), modal);
@@ -77,11 +82,10 @@ AtritoScreenshots::AtritoScreenshots(KisMainWindow *mainWindow, const QString &f
     }
 
     add(500, [this] {
-        for (QAction *action : m_mainWindow->findChildren<QAction *>()) {
-            if (action->text().remove(QLatin1Char('&')) == QLatin1String("Atrito Grafite")) {
-                action->trigger();
-                break;
-            }
+        if (Digikam::ThemeManager *themes = m_mainWindow->findChild<Digikam::ThemeManager *>()) {
+            themes->setCurrentTheme(QStringLiteral("Atrito Grafite"));
+        } else {
+            note(QStringLiteral("tema: gerenciador não encontrado"));
         }
     });
     add(4000, [this] { shoot(QStringLiteral("08-grafite")); });
@@ -131,7 +135,7 @@ void AtritoScreenshots::clickButton(QWidget *parent, const QString &text)
         return;
     }
     for (QAbstractButton *button : parent->findChildren<QAbstractButton *>()) {
-        if (button->text() == text && button->isVisible()) {
+        if (QString(button->text()).remove(QLatin1Char('&')) == text && button->isVisible()) {
             button->click();
             return;
         }
