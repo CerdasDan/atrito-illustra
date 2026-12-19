@@ -1,4 +1,5 @@
-add_subdirectory( animation )
+# Atrito Illustra: sem modelos de animação
+# add_subdirectory( animation )
 add_subdirectory( comics )
 add_subdirectory( design )
 add_subdirectory( dslr )

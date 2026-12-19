@@ -144,6 +144,9 @@ set(KRITA_STABLE_VERSION_MAJOR 5)
 set(KRITA_STABLE_VERSION_MINOR 3)
 endif()
 
+# Atrito Illustra: versão própria do app, mostrada ao usuário junto da versão do Krita
+set(ATRITO_ILLUSTRA_VERSION_STRING "0.1")
+
 # Bugfix release version, or 0 for before the first stable release
 set(KRITA_VERSION_RELEASE 6)
 # the 4th digit, really only used for the Windows installer:
@@ -387,6 +390,11 @@ if(BUILD_WITH_QT6 AND NOT "QT6" IN_LIST ALLOW_UNSTABLE)
         "If you want to continue regardless, pass:\n"
         "    -DALLOW_UNSTABLE=QT6"
     )
+endif()
+
+# Atrito Illustra: a marca padrão é a do Atrito (krita/pics/branding/Atrito)
+if ("${BRANDING}" STREQUAL "")
+    set(BRANDING "Atrito")
 endif()
 
 # Branding. Available options: default, Beta, Plus, Next. Can be set from command line

@@ -68,6 +68,10 @@ KisSplashScreen::KisSplashScreen(bool themed, QWidget *parent, Qt::WindowFlags f
     m_artCreditsLabel->setAlignment(Qt::AlignRight | Qt::AlignBottom);
     addDropShadow(m_artCreditsLabel);
 
+    // Atrito Illustra: o nome e o logo do Atrito já estão na imagem de abertura
+    m_brandingSvg->hide();
+    m_bannerSvg->hide();
+
     updateSplashImage();
     setLoadingText(QString());
 
@@ -270,7 +274,8 @@ void KisSplashScreen::setLoadingText(QString text)
 
 KisSplashScreen::Source KisSplashScreen::getImageSource()
 {
-    QString artistCredit = i18nc("Normal splash artist name", "Tyson Tan");
+    // Atrito Illustra: a imagem de abertura é do Atrito, sem crédito de artista
+    QString artistCredit;
     // Loading the ginormous 4K PNG splash image increases the startup time on
     // Android by several seconds and at the same time looks really bad when
     // scaled down to a dinky size. Instead of overengineering this into an

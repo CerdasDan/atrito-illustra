@@ -1,0 +1,3 @@
+Fontes do Atrito Illustra
+- Boldonse (títulos) e Aleo Regular (textos) usam a licença SIL Open Font License 1.1.
+- Estão aqui para a interface do app; não fazem parte da licença GPL do código.

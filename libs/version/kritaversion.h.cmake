@@ -30,6 +30,9 @@
 */
 #define KRITA_VERSION_STRING "@KRITA_VERSION_STRING@"
 
+// Atrito Illustra: versão do app (a do Krita continua acima)
+#define ATRITO_ILLUSTRA_VERSION_STRING "@ATRITO_ILLUSTRA_VERSION_STRING@"
+
 /**
  * @def KRITA_STABLE_VERSION_MAJOR
  * @ingroup KritaMacros

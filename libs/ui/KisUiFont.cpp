@@ -46,13 +46,35 @@ static boost::optional<QFont> userCfgUiFont();
 static QFont windowsSystemUiFont();
 #endif
 
-QFont systemDefaultUiFont()
+static QFont platformDefaultUiFont()
 {
 #if defined(Q_OS_WIN) && QT_VERSION < 0x060000
     return windowsSystemUiFont();
 #else
     return QFontDatabase::systemFont(QFontDatabase::GeneralFont);
 #endif
+}
+
+// Atrito Illustra: a fonte padrão da interface é a Aleo, a mesma do Atrito Studio.
+// As fontes vêm embutidas (krita/data/atrito/atrito.qrc). Quem escolher outra fonte
+// em Configurações > Geral continua podendo, porque userCfgUiFont() vem antes.
+static bool atritoFontsLoaded()
+{
+    static const bool loaded = [] {
+        const int aleo = QFontDatabase::addApplicationFont(QStringLiteral(":/atrito/fonts/Aleo-Regular.ttf"));
+        QFontDatabase::addApplicationFont(QStringLiteral(":/atrito/fonts/Boldonse-Regular.ttf"));
+        return aleo != -1;
+    }();
+    return loaded;
+}
+
+QFont systemDefaultUiFont()
+{
+    QFont font = platformDefaultUiFont();
+    if (atritoFontsLoaded()) {
+        font.setFamily(QStringLiteral("Aleo"));
+    }
+    return font;
 }
 
 boost::optional<QFont> userCfgUiFont()

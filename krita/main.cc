@@ -46,6 +46,8 @@
 #include <kis_image_config.h>
 #include <opengl/kis_opengl.h>
 #include "KritaVersionWrapper.h"
+#include <kritaversion.h>
+#include <KConfig>
 
 #include "KisApplicationArguments.h"
 #include "KisDocument.h"
@@ -216,6 +218,13 @@ Java_org_krita_android_JNIWrappers_openFileFromIntent(JNIEnv* /*env*/,
 
 extern "C" MAIN_EXPORT int MAIN_FN(int argc, char **argv)
 {
+    // Atrito Illustra: configurações e recursos próprios, separados de um Krita
+    // instalado no mesmo computador. Precisa vir antes de qualquer leitura de config:
+    // - atrito-illustrarc no lugar do kritarc
+    // - recursos em <pasta de dados>/Atrito/krita no lugar de <pasta de dados>/krita
+    KConfig::setMainConfigName(QStringLiteral("atrito-illustrarc"));
+    QCoreApplication::setOrganizationName(QStringLiteral("Atrito"));
+
 #ifdef Q_OS_ANDROID
     KisAndroidUtils::performInitialSetup();
 #endif
@@ -243,7 +252,8 @@ extern "C" MAIN_EXPORT int MAIN_FN(int argc, char **argv)
     qputenv("QT_BEARER_POLL_TIMEOUT", QByteArray::number(-1));
 
     // A per-user unique string, without /, because QLocalServer cannot use names with a / in it
-    QString key = "Krita5" + QStandardPaths::writableLocation(QStandardPaths::HomeLocation).replace("/", "_");
+    // Atrito Illustra: chave própria, para não entregar arquivos a um Krita aberto
+    QString key = "AtritoIllustra" + QStandardPaths::writableLocation(QStandardPaths::HomeLocation).replace("/", "_");
     key = key.replace(":", "_").replace("\\","_");
 
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts, true);
@@ -720,13 +730,16 @@ if (!qEnvironmentVariableIsEmpty("KRITA_OPENGL_DEBUG")) {
 
     /// Initialize application info, it will be used by both, Qt and
     /// DrKonqi of the host system
+    // Atrito Illustra: nome e versão mostrados ao usuário. O nome interno continua
+    // "krita", porque o Krita procura os próprios arquivos por ele.
     KAboutData aboutData("krita",
-                            "Krita",
-                            KritaVersionWrapper::versionString(true),
+                            QStringLiteral("Atrito Illustra"),
+                            QStringLiteral("%1 (Krita %2)").arg(QStringLiteral(ATRITO_ILLUSTRA_VERSION_STRING),
+                                                                KritaVersionWrapper::versionString(true)),
                             "", // TODO: "short description" needs new string exception
                             KAboutLicense::GPL,
                             i18nc("@info:credit", "© 1999–2026 The Krita Developers"));
-    aboutData.setHomepage(QStringLiteral("https://krita.org"));
+    aboutData.setHomepage(QStringLiteral("https://github.com/CerdasDan/atrito-illustra"));
     aboutData.setOrganizationDomain("krita.org");
 
     // this call sets corresponding fields of QApplication as well
@@ -734,8 +747,10 @@ if (!qEnvironmentVariableIsEmpty("KRITA_OPENGL_DEBUG")) {
 
     // Note: Qt docs suggest we set organization name, but if we do, we get resource
     // paths of the form of krita/krita, which is weird.
-    KIS_SAFE_ASSERT_RECOVER(app.organizationName().isEmpty()) {
-        app.setOrganizationName("");
+    // Atrito Illustra: aqui o nome da organização é de propósito "Atrito" (ver o
+    // começo de MAIN_FN), para os recursos ficarem em Atrito/krita.
+    KIS_SAFE_ASSERT_RECOVER(app.organizationName() == QLatin1String("Atrito")) {
+        app.setOrganizationName(QStringLiteral("Atrito"));
     }
 
 #ifdef Q_OS_WIN

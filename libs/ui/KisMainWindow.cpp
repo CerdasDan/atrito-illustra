@@ -435,7 +435,7 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     d->viewManager = new KisViewManager(this, actionCollection());
     KConfigGroup group( KSharedConfig::openConfig(), "theme");
 #ifndef Q_OS_HAIKU
-    d->themeManager = new Digikam::ThemeManager(group.readEntry("Theme", "Krita dark"), this);
+    d->themeManager = new Digikam::ThemeManager(group.readEntry("Theme", "Atrito Cinza") /* Atrito Illustra: tema padrão */, this);
 #endif
     d->windowStateConfig = KSharedConfig::openConfig()->group("MainWindow");
 
@@ -2995,7 +2995,7 @@ void KisMainWindow::configChanged()
 
     KConfigGroup group( KSharedConfig::openConfig(), "theme");
 #ifndef Q_OS_HAIKU
-    d->themeManager->setCurrentTheme(group.readEntry("Theme", "Krita dark"));
+    d->themeManager->setCurrentTheme(group.readEntry("Theme", "Atrito Cinza") /* Atrito Illustra: tema padrão */);
 #endif
     d->actionManager()->updateGUI();
 
@@ -3170,6 +3170,15 @@ void KisMainWindow::createActions()
     d->renderAnimationAgain = actionManager->createAction("render_animation_again");
     d->renderAnimationAgain->setActivationFlags(KisAction::IMAGE_HAS_ANIMATION);
     connect( d->renderAnimationAgain, SIGNAL(triggered()), this, SLOT(renderAnimationAgain()));
+
+    // Atrito Illustra: a animação fica com o Atrito Studio. As ações continuam
+    // existindo (o núcleo do Krita conta com elas), só não aparecem nem disparam.
+    for (KisAction *animationAction : {d->importAnimation, d->importVideoAnimation,
+                                       d->renderAnimation, d->renderAnimationAgain}) {
+        if (animationAction) {
+            animationAction->setVisible(false);
+        }
+    }
 
     d->closeAll = actionManager->createAction("file_close_all");
     connect(d->closeAll, SIGNAL(triggered()), this, SLOT(slotFileCloseAll()));

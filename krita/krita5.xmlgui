@@ -23,9 +23,7 @@ xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0  http://www.kde.org
       <Separator/>
       <Action name="file_export_pdf"/>
       <Separator/>
-      <Action name="file_import_animation"/>
-      <Action name="file_import_video_animation"/>
-      <Action name="render_animation"/>
+      <!-- Atrito Illustra: sem importar e renderizar animação -->
       <Separator/>
       <Action name="save_incremental_version"/>
       <Action name="save_incremental_backup"/>
@@ -241,7 +239,6 @@ xsi:schemaLocation="http://www.kde.org/standards/kxmlgui/1.0  http://www.kde.org
         <Action name="convert_to_filter_mask"/>
         <Action name="convert_to_selection_mask"/>
         <Action name="convert_to_file_layer"/>
-        <Action name="convert_group_to_animated"/>
         <Action name="layercolorspaceconversion"/>
       </Menu>
       <Separator/>

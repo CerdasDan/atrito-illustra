@@ -1,0 +1,179 @@
+# Atrito Illustra: build do Windows (Qt6), no mesmo caminho do CI do Krita.
+# As dependências já compiladas (Qt, KDE Frameworks etc.) vêm do registro de
+# pacotes público da KDE (teams/ci-artifacts/krita-windows), como no build oficial.
+# O resultado é um zip portátil, publicado como artefato e numa pré-release por branch.
+name: Atrito Illustra Windows
+
+on:
+  push:
+    branches:
+      - 'v*'
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 355
+    env:
+      # Mesmos valores do CI do Krita (build-tools/ci-scripts/windows.yml, job Qt6)
+      DEPS_BRANCH: transition.now/qt6
+      KRITA_BRANCH: krita/6.0
+      LLVM_MINGW: llvm-mingw-20251118-ucrt-x86_64
+      CCACHE_VERSION: '4.10.2'
+      KDECI_BUILD_TYPE: Release
+      KDECI_GITLAB_SERVER: https://invent.kde.org/
+      KDECI_PACKAGE_PROJECT: teams/ci-artifacts/krita-windows
+      KDECI_COMPRESS_PACKAGES_ON_DOWNLOAD: 'False'
+      KDECI_EXTRA_CMAKE_ARGS: -DHIDE_SAFE_ASSERTS=ON -DBUILD_TESTING=OFF -DBUILD_WITH_QT6=ON -DALLOW_UNSTABLE=QT6
+      KRITACI_SKIP_DEBUG_PACKAGE: 'True'
+      KRITACI_BUILD_INSTALLERS: 'False'
+      CI_COMMIT_REF_PROTECTED: 'true'
+      PYTHONUTF8: '1'
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Pastas e versão curta
+        shell: pwsh
+        run: |
+          $tools = "${{ runner.temp }}\tools"
+          New-Item -ItemType Directory -Force -Path $tools | Out-Null
+          "TOOLS=$tools" >> $env:GITHUB_ENV
+          "KDECI_CC_CACHE=${{ runner.temp }}\ccache" >> $env:GITHUB_ENV
+          "KDECI_CACHE_PATH=${{ runner.temp }}\kdeci-cache" >> $env:GITHUB_ENV
+          "KDECI_REPO_METADATA_PATH=${{ github.workspace }}\krita-deps-management\repo-metadata" >> $env:GITHUB_ENV
+          "CI_COMMIT_SHORT_SHA=$('${{ github.sha }}'.Substring(0,8))" >> $env:GITHUB_ENV
+          "CI_COMMIT_SHA=${{ github.sha }}" >> $env:GITHUB_ENV
+
+      - name: Ferramentas (llvm-mingw, ccache, cmake 3.31, ninja)
+        shell: pwsh
+        run: |
+          $ProgressPreference = 'SilentlyContinue'
+          Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/20251118/$env:LLVM_MINGW.zip" -OutFile "$env:TOOLS\llvm-mingw.zip"
+          Expand-Archive "$env:TOOLS\llvm-mingw.zip" -DestinationPath $env:TOOLS
+          Invoke-WebRequest "https://github.com/ccache/ccache/releases/download/v$env:CCACHE_VERSION/ccache-$env:CCACHE_VERSION-windows-x86_64.zip" -OutFile "$env:TOOLS\ccache.zip"
+          Expand-Archive "$env:TOOLS\ccache.zip" -DestinationPath "$env:TOOLS\ccache-x"
+          New-Item -ItemType Directory -Force -Path "$env:TOOLS\bin" | Out-Null
+          Copy-Item (Get-ChildItem "$env:TOOLS\ccache-x" -Recurse -Filter ccache.exe | Select-Object -First 1).FullName "$env:TOOLS\bin\ccache.exe"
+          python -m venv "${{ github.workspace }}\venv" --upgrade-deps
+          & "${{ github.workspace }}\venv\Scripts\python.exe" -m pip install "cmake==3.31.6" "ninja==1.11.1.4"
+
+      - name: Ferramentas do CI do Krita
+        shell: pwsh
+        run: |
+          git clone https://invent.kde.org/packaging/krita-deps-management.git -b $env:DEPS_BRANCH --depth=1
+          git clone https://invent.kde.org/packaging/krita-ci-utilities.git krita-deps-management/ci-utilities --depth=1
+          & "${{ github.workspace }}\venv\Scripts\python.exe" -m pip install -r krita-deps-management/requirements.txt
+          & "${{ github.workspace }}\venv\Scripts\python.exe" -m pip install -r build-tools/ci-scripts/requirements-windows.txt
+
+      - name: Restaurar cache de dependências e ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}\ccache
+            ${{ runner.temp }}\kdeci-cache
+          key: illustra-win-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            illustra-win-${{ github.ref_name }}-
+            illustra-win-
+
+      - name: Compilar o Atrito Illustra
+        shell: pwsh
+        run: |
+          # Só o compilador llvm-mingw: nada de MSVC, Strawberry Perl, MSYS ou LLVM do sistema no PATH
+          $keep = @(
+            "${{ github.workspace }}\venv\Scripts",
+            "$env:TOOLS\$env:LLVM_MINGW\bin",
+            "$env:TOOLS\$env:LLVM_MINGW\x86_64-w64-mingw32\bin",
+            "$env:TOOLS\bin",
+            "C:\Program Files\Git\cmd",
+            "C:\Program Files\7-Zip",
+            "$env:SystemRoot\system32",
+            "$env:SystemRoot",
+            "$env:SystemRoot\System32\Wbem",
+            "$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          )
+          $env:PATH = $keep -join ';'
+          $env:VIRTUAL_ENV = "${{ github.workspace }}\venv"
+          git config --global --add safe.directory "${{ github.workspace }}"
+          python -u krita-deps-management/tools/replace-branch-in-seed-file.py krita-deps-management/latest/krita-deps.yml -p -o branch-corrected-deps.yml -d $env:DEPS_BRANCH
+          python -u krita-deps-management/tools/generate-deps-file.py -s branch-corrected-deps.yml -o .kde-ci.yml
+          python -u krita-deps-management/ci-utilities/run-ci-build.py --project krita --branch $env:KRITA_BRANCH --platform Windows/Qt5/Shared --skip-publishing 2>&1 | Tee-Object -FilePath build-illustra.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Salvar cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.temp }}\ccache
+            ${{ runner.temp }}\kdeci-cache
+          key: illustra-win-${{ github.ref_name }}-${{ github.sha }}
+
+      - name: Montar o zip portátil
+        shell: pwsh
+        run: |
+          $keep = @(
+            "${{ github.workspace }}\venv\Scripts",
+            "$env:TOOLS\$env:LLVM_MINGW\bin",
+            "$env:TOOLS\$env:LLVM_MINGW\x86_64-w64-mingw32\bin",
+            "${{ github.workspace }}\_install\bin",
+            "C:\Program Files\Git\cmd",
+            "C:\Program Files\7-Zip",
+            "$env:SystemRoot\system32",
+            "$env:SystemRoot",
+            "$env:SystemRoot\System32\Wbem",
+            "$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          )
+          $env:PATH = $keep -join ';'
+          python -u build-tools/ci-scripts/build-windows-package.py 2>&1 | Tee-Object -FilePath build-package.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $zip = Get-ChildItem -Filter "krita-x64-*.zip" | Where-Object { $_.Name -notlike "*-dbg.zip" } | Select-Object -First 1
+          $name = "AtritoIllustra-${{ github.ref_name }}-portable-win.zip"
+          Move-Item $zip.FullName $name
+          "PACKAGE=$name" >> $env:GITHUB_ENV
+
+      - name: Guardar o zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PACKAGE }}
+          path: ${{ env.PACKAGE }}
+          retention-days: 30
+
+      - name: Pré-release da branch
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: illustra-${{ github.ref_name }}-nightly
+          name: Atrito Illustra ${{ github.ref_name }} (build de teste)
+          prerelease: true
+          target_commitish: ${{ github.sha }}
+          files: ${{ env.PACKAGE }}
+          body: |
+            Build de teste da branch `${{ github.ref_name }}` (commit ${{ env.CI_COMMIT_SHORT_SHA }}).
+            Baixe o zip, descompacte e abra `bin\krita.exe`.
+
+      - name: Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-windows
+          path: |
+            build-illustra.log
+            build-package.log
+          if-no-files-found: ignore

@@ -1266,7 +1266,8 @@ void LayerBox::updateLayerOpMenu(const QModelIndex &index, QMenu &menu) {
             addActionToMenu(convertToMenu, "convert_to_filter_mask");
             addActionToMenu(convertToMenu, "convert_to_selection_mask");
             addActionToMenu(convertToMenu, "convert_to_file_layer");
-            addActionToMenu(convertToMenu, "convert_group_to_animated");
+            // Atrito Illustra: sem converter grupo em camada animada
+            // addActionToMenu(convertToMenu, "convert_group_to_animated");
             addActionToMenu(convertToMenu, "layercolorspaceconversion");
 
             QMenu *splitAlphaMenu = menu.addMenu(i18n("S&plit Alpha"));

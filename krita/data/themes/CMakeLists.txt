@@ -10,6 +10,9 @@ if (FOUNDATION_BUILD)
 endif()
 
 install(FILES
+# Atrito Illustra: temas do Atrito (o Cinza é o padrão)
+AtritoCinza.colors
+AtritoGrafite.colors
 KritaNeutral.colors
 KritaBlender.colors
 KritaBright.colors
