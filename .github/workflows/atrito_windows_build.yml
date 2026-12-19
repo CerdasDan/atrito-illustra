@@ -110,6 +110,11 @@ jobs:
             "$env:SystemRoot\System32\WindowsPowerShell\v1.0"
           )
           $env:PATH = $keep -join ';'
+          # O setup-python aponta o CMake para o Python do runner; o Krita precisa do Python
+          # das dependências (_install), que traz SIP e PyQt6 para os plugins em Python.
+          foreach ($v in 'Python_ROOT_DIR','Python2_ROOT_DIR','Python3_ROOT_DIR','pythonLocation','PKG_CONFIG_PATH') {
+            Remove-Item "Env:$v" -ErrorAction SilentlyContinue
+          }
           $env:VIRTUAL_ENV = "${{ github.workspace }}\venv"
           git config --global --add safe.directory "${{ github.workspace }}"
           python -u krita-deps-management/tools/replace-branch-in-seed-file.py krita-deps-management/latest/krita-deps.yml -p -o branch-corrected-deps.yml -d $env:DEPS_BRANCH
@@ -142,6 +147,11 @@ jobs:
             "$env:SystemRoot\System32\WindowsPowerShell\v1.0"
           )
           $env:PATH = $keep -join ';'
+          # O setup-python aponta o CMake para o Python do runner; o Krita precisa do Python
+          # das dependências (_install), que traz SIP e PyQt6 para os plugins em Python.
+          foreach ($v in 'Python_ROOT_DIR','Python2_ROOT_DIR','Python3_ROOT_DIR','pythonLocation','PKG_CONFIG_PATH') {
+            Remove-Item "Env:$v" -ErrorAction SilentlyContinue
+          }
           python -u build-tools/ci-scripts/build-windows-package.py 2>&1 | Tee-Object -FilePath build-package.log
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $zip = Get-ChildItem -Filter "krita-x64-*.zip" | Where-Object { $_.Name -notlike "*-dbg.zip" } | Select-Object -First 1
