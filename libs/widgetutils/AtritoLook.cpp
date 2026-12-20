@@ -7,6 +7,8 @@
 #include "AtritoLook.h"
 #include "AtritoIcons.h"
 
+#include <KConfigGroup>
+#include <KSharedConfig>
 #include <QApplication>
 #include <QFile>
 #include <QIconEngine>
@@ -21,7 +23,13 @@ namespace AtritoLook
 
 static QString schemePath()
 {
-    return qApp ? qApp->property("KDE_COLOR_SCHEME_PATH").toString() : QString();
+    const QString path = qApp ? qApp->property("KDE_COLOR_SCHEME_PATH").toString() : QString();
+    if (!path.isEmpty()) return path;
+    // Antes de o tema ser aplicado (painéis criados no início), vale o tema escolhido na configuração
+    const QString theme = KConfigGroup(KSharedConfig::openConfig(), "theme").readEntry("Theme", "Atrito Cinza");
+    if (theme == QLatin1String("Atrito Grafite")) return QStringLiteral("AtritoGrafite.colors");
+    if (theme == QLatin1String("Atrito Cinza")) return QStringLiteral("AtritoCinza.colors");
+    return QString();
 }
 
 bool active()
