@@ -4,6 +4,7 @@
  *  SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
+#include <AtritoLook.h> // Atrito Illustra
 #include "kis_color_selector.h"
 
 #include <cmath>
@@ -143,7 +144,12 @@ void KisColorSelector::updateSettings()
     KisColorSelectorBase::updateSettings();
     KConfigGroup cfg =  KSharedConfig::openConfig()->group("advancedColorSelector");
 
-    setConfiguration(KisColorSelectorConfiguration::fromString(cfg.readEntry("colorSelectorConfiguration", KisColorSelectorConfiguration().toString())));
+    // Atrito Illustra: nos temas Atrito, o padrão é o quadrado de saturação e brilho com a faixa de matiz
+    const KisColorSelectorConfiguration defaultShape = AtritoLook::active()
+        ? KisColorSelectorConfiguration(KisColorSelectorConfiguration::Square, KisColorSelectorConfiguration::Slider,
+                                        KisColorSelectorConfiguration::SV, KisColorSelectorConfiguration::H)
+        : KisColorSelectorConfiguration();
+    setConfiguration(KisColorSelectorConfiguration::fromString(cfg.readEntry("colorSelectorConfiguration", defaultShape.toString())));
 
     if (m_canvas && m_canvas->viewManager() && m_canvas->viewManager()->canvasResourceProvider()) {
         bool gamutMaskActive = m_canvas->viewManager()->canvasResourceProvider()->gamutMaskActive();

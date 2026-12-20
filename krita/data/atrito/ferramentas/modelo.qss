@@ -120,6 +120,21 @@ QComboBox QAbstractItemView {
   selection-color: #ffffff;
 }
 
+/* Listas dos painéis: poço branco; a linha escolhida é preta com texto branco */
+QListView, QTreeView, QTableView {
+  background-color: $well;
+  color: $ink;
+  border: 1px solid $light;
+  border-top-color: $shade;
+  border-left-color: $shade;
+  selection-background-color: $active;
+  selection-color: #ffffff;
+}
+QListView::item:selected, QTreeView::item:selected, QTableView::item:selected {
+  background-color: $active;
+  color: #ffffff;
+}
+
 /* Onde se escreve: relevo para dentro, fundo de "poço" */
 QLineEdit, QAbstractSpinBox, QTextEdit, QPlainTextEdit, QTextBrowser {
   border: 1px solid $light;

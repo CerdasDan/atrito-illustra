@@ -145,7 +145,7 @@ set(KRITA_STABLE_VERSION_MINOR 3)
 endif()
 
 # Atrito Illustra: versão própria do app, mostrada ao usuário junto da versão do Krita
-set(ATRITO_ILLUSTRA_VERSION_STRING "0.3")
+set(ATRITO_ILLUSTRA_VERSION_STRING "0.4")
 
 # Bugfix release version, or 0 for before the first stable release
 set(KRITA_VERSION_RELEASE 6)

@@ -11,6 +11,8 @@
 #include <kis_config.h>
 
 #include <QDockWidget>
+#include <QHash>
+#include <QSet>
 #include <QTimer>
 
 #include <QHBoxLayout>
@@ -108,38 +110,83 @@ void AtritoWorkspaceTabs::slotTabClicked()
 
 QStringList AtritoWorkspaceTabs::docksFor(const QString &workspace)
 {
-    // Os painéis de cada espaço. A caixa de ferramentas e as opções da ferramenta ficam em todos.
-    const QStringList always = {QStringLiteral("ToolBox"), QStringLiteral("sharedtooldocker")};
+    // Coluna da direita de cada espaço, de cima para baixo. "a|b" = a e b em abas no mesmo lugar.
+    // À esquerda ficam sempre as ferramentas e os pincéis (leftDocks).
     if (workspace == QLatin1String("Quadrinhos")) {
-        return always + QStringList({QStringLiteral("KisLayerBox"), QStringLiteral("PresetDocker"),
-                                     QStringLiteral("OverviewDocker"), QStringLiteral("TextProperties"),
-                                     QStringLiteral("SmallColorSelector")});
+        return {QStringLiteral("SmallColorSelector"), QStringLiteral("KisLayerBox"), QStringLiteral("OverviewDocker")};
     }
     if (workspace == QLatin1String("Pintura")) {
-        return always + QStringList({QStringLiteral("ColorSelectorNg"), QStringLiteral("PaletteDocker"),
-                                     QStringLiteral("DigitalMixer"), QStringLiteral("KisLayerBox"),
-                                     QStringLiteral("PresetDocker"), QStringLiteral("History")});
+        return {QStringLiteral("ColorSelectorNg"), QStringLiteral("PaletteDocker|DigitalMixer"), QStringLiteral("KisLayerBox")};
     }
-    // Ilustração
-    return always + QStringList({QStringLiteral("ColorSelectorNg"), QStringLiteral("KisLayerBox"),
-                                 QStringLiteral("PresetDocker")});
+    return {QStringLiteral("ColorSelectorNg"), QStringLiteral("KisLayerBox"), QStringLiteral("OverviewDocker")};
 }
 
 void AtritoWorkspaceTabs::applyWorkspace(const QString &workspace)
 {
     if (!workspaceNames().contains(workspace)) return;
-    const QStringList wanted = docksFor(workspace);
+
+    QHash<QString, QDockWidget *> docks;
     for (QDockWidget *dock : m_mainWindow->dockWidgets()) {
-        const bool show = wanted.contains(dock->objectName());
-        if (show) {
-            if (dock->isFloating()) dock->setFloating(false);
-            if (m_mainWindow->dockWidgetArea(dock) == Qt::NoDockWidgetArea) {
-                m_mainWindow->addDockWidget(dock->objectName() == QLatin1String("ToolBox")
-                                                ? Qt::LeftDockWidgetArea : Qt::RightDockWidgetArea, dock);
-            }
-        }
-        dock->setVisible(show);
+        docks.insert(dock->objectName(), dock);
     }
+
+    // o que cada espaço mostra; o resto fica escondido
+    const QStringList left = {QStringLiteral("ToolBox"), QStringLiteral("PresetDocker")};
+    QList<QList<QDockWidget *>> right;
+    QSet<QDockWidget *> shown;
+    for (const QString &name : left) {
+        if (QDockWidget *dock = docks.value(name)) shown << dock;
+    }
+    for (const QString &slot : docksFor(workspace)) {
+        QList<QDockWidget *> group;
+        for (const QString &name : slot.split(QLatin1Char('|'))) {
+            if (QDockWidget *dock = docks.value(name)) { group << dock; shown << dock; }
+        }
+        if (!group.isEmpty()) right << group;
+    }
+    for (QDockWidget *dock : docks) {
+        if (!shown.contains(dock)) dock->hide();
+    }
+
+    // monta de novo as duas colunas, sempre no mesmo lugar, sem nada flutuando
+    for (QDockWidget *dock : shown) {
+        dock->setFloating(false);
+        m_mainWindow->removeDockWidget(dock);
+    }
+    QDockWidget *toolBox = docks.value(left[0]);
+    QDockWidget *brushes = docks.value(left[1]);
+    if (toolBox) m_mainWindow->addDockWidget(Qt::LeftDockWidgetArea, toolBox);
+    if (brushes) {
+        if (toolBox) m_mainWindow->splitDockWidget(toolBox, brushes, Qt::Horizontal);
+        else m_mainWindow->addDockWidget(Qt::LeftDockWidgetArea, brushes);
+    }
+    QDockWidget *previous = nullptr;
+    QList<QDockWidget *> rightColumn;
+    for (const QList<QDockWidget *> &group : right) {
+        QDockWidget *first = group.first();
+        if (!previous) m_mainWindow->addDockWidget(Qt::RightDockWidgetArea, first);
+        else m_mainWindow->splitDockWidget(previous, first, Qt::Vertical);
+        for (int i = 1; i < group.size(); ++i) m_mainWindow->tabifyDockWidget(first, group[i]);
+        previous = first;
+        rightColumn << first;
+    }
+    for (QDockWidget *dock : shown) dock->show();
+    for (const QList<QDockWidget *> &group : right) group.first()->raise();
+
+    // larguras e alturas do board aprovado
+    if (toolBox && brushes) m_mainWindow->resizeDocks({toolBox, brushes}, {52, 236}, Qt::Horizontal);
+    if (!rightColumn.isEmpty()) {
+        m_mainWindow->resizeDocks({rightColumn.first()}, {290}, Qt::Horizontal);
+        QList<int> heights;
+        for (QDockWidget *dock : rightColumn) {
+            const QString name = dock->objectName();
+            heights << (name == QLatin1String("KisLayerBox") ? 600
+                        : name == QLatin1String("OverviewDocker") ? 150
+                        : name == QLatin1String("SmallColorSelector") ? 150 : 250);
+        }
+        m_mainWindow->resizeDocks(rightColumn, heights, Qt::Vertical);
+    }
+
     for (AtritoWorkspaceTab *tab : m_tabs) {
         tab->setChecked(QString(tab->text()).remove(QLatin1Char('&')) == workspace);
     }

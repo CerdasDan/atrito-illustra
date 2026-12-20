@@ -58,6 +58,9 @@ KRITAWIDGETUTILS_EXPORT void drawStripes(QPainter &p, const QRect &rect, const Q
 /// O ícone redesenhado em pixels, sem suavizar, como no Atrito Studio
 KRITAWIDGETUTILS_EXPORT QIcon pixelIcon(const QIcon &icon);
 
+/// O ícone próprio do Atrito que substitui o ícone do Krita com esse nome (vazio se não houver)
+KRITAWIDGETUTILS_EXPORT QIcon atritoIcon(const QString &kritaName);
+
 } // namespace AtritoLook
 
 #endif // ATRITOLOOK_H

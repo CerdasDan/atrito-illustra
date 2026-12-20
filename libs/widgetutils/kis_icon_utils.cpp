@@ -5,7 +5,7 @@
  */
 
 #include "kis_icon_utils.h"
-#include "AtritoLook.h"
+#include "AtritoLook.h" // Atrito Illustra
 
 #include <QApplication>
 #include <QAction>
@@ -34,6 +34,16 @@ QIcon loadIcon(const QString &name)
         return cached.value();
     }
 
+    // Atrito Illustra: nos temas Atrito, os ícones que têm desenho próprio usam o nosso;
+    // os outros ficam com o desenho original do Krita
+    if (AtritoLook::active()) {
+        const QIcon own = AtritoLook::atritoIcon(name);
+        if (!own.isNull()) {
+            s_cache.insert(name, own);
+            return own;
+        }
+    }
+
     // try load themed icon
     const char * const prefix = useDarkIcons() ? "dark_" : "light_";
 
@@ -57,8 +67,6 @@ QIcon loadIcon(const QString &name)
     for (const QString &resname : names) {
         if (QFile(resname).exists()) {
             QIcon icon(resname);
-            // Atrito Illustra: nos temas Atrito, os ícones são redesenhados em pixels
-            if (AtritoLook::active()) icon = AtritoLook::pixelIcon(icon);
             s_icons.insert(icon.cacheKey(), name);
             s_cache.insert(name, icon);
             return icon;
@@ -98,8 +106,6 @@ QIcon loadIcon(const QString &name)
             int size = sz.toInt();
             icon.addFile(p.second, QSize(size, size));
         }
-        // Atrito Illustra: nos temas Atrito, os ícones são redesenhados em pixels
-        if (AtritoLook::active()) icon = AtritoLook::pixelIcon(icon);
         s_icons.insert(icon.cacheKey(), name);
         s_cache.insert(name, icon);
         return icon;
@@ -107,8 +113,6 @@ QIcon loadIcon(const QString &name)
 
     QIcon icon = QIcon::fromTheme(name);
     //qDebug() << "falling back on QIcon::FromTheme:" << name;
-    // Atrito Illustra: nos temas Atrito, os ícones são redesenhados em pixels
-    if (AtritoLook::active()) icon = AtritoLook::pixelIcon(icon);
     s_icons.insert(icon.cacheKey(), name);
     s_cache.insert(name, icon);
     return icon;

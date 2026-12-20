@@ -2068,7 +2068,9 @@ void KisConfig::setToolbarSlider(int sliderNumber, const QString &slider)
 
 int KisConfig::layerThumbnailSize(bool defaultValue) const
 {
-    return (defaultValue ? 20 : m_cfg.readEntry("layerThumbnailSize", 20));
+    // Atrito Illustra: nos temas Atrito, linhas de camada altas, com miniatura grande
+    const int fallback = AtritoLook::active() ? 36 : 20;
+    return (defaultValue ? fallback : m_cfg.readEntry("layerThumbnailSize", fallback));
 }
 
 void KisConfig::setLayerThumbnailSize(int size)
@@ -2407,7 +2409,9 @@ void KisConfig::setExportMimeType(const QString &defaultExportMimeType)
 
 bool KisConfig::toolOptionsInDocker(bool defaultValue) const
 {
-    return (defaultValue ? true : m_cfg.readEntry("ToolOptionsInDocker", true));
+    // Atrito Illustra: nos temas Atrito, as opções da ferramenta ficam na barra de cima, não num painel
+    const bool fallback = !AtritoLook::active();
+    return (defaultValue ? fallback : m_cfg.readEntry("ToolOptionsInDocker", fallback));
 }
 
 void KisConfig::setToolOptionsInDocker(bool inDocker)

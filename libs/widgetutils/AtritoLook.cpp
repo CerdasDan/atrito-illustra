@@ -5,6 +5,7 @@
  */
 
 #include "AtritoLook.h"
+#include "AtritoIcons.h"
 
 #include <QApplication>
 #include <QFile>
@@ -207,6 +208,81 @@ QIcon pixelIcon(const QIcon &icon)
 {
     if (icon.isNull()) return icon;
     return QIcon(new PixelIconEngine(icon));
+}
+
+//-----------------------------------------------------------------------------
+// Ícones próprios (AtritoIcons.h): cada ponto da grade de 12 × 12 vira um quadrado
+// cheio, ampliado por um número inteiro, na cor da tinta do tema
+
+class BitmapIconEngine : public QIconEngine
+{
+public:
+    explicit BitmapIconEngine(const char *const *rows) : m_rows(rows) {}
+
+    QIconEngine *clone() const override { return new BitmapIconEngine(m_rows); }
+
+    QSize actualSize(const QSize &size, QIcon::Mode, QIcon::State) override { return size; }
+
+    QPixmap pixmap(const QSize &size, QIcon::Mode mode, QIcon::State state) override
+    {
+        QPixmap result(size);
+        result.fill(Qt::transparent);
+        if (size.isEmpty()) return result;
+        QPainter p(&result);
+        draw(p, QRect(QPoint(0, 0), size), mode, state);
+        return result;
+    }
+
+    void paint(QPainter *painter, const QRect &rect, QIcon::Mode mode, QIcon::State state) override
+    {
+        draw(*painter, rect, mode, state);
+    }
+
+private:
+    void draw(QPainter &p, const QRect &rect, QIcon::Mode mode, QIcon::State state) const
+    {
+        const int side = qMin(rect.width(), rect.height());
+        const int scale = qMax(1, side / 12);
+        const int drawn = 12 * scale;
+        const int left = rect.left() + (rect.width() - drawn) / 2;
+        const int top = rect.top() + (rect.height() - drawn) / 2;
+
+        const Colors &c = colors();
+        QColor ink = c.ink;
+        // ligado ou selecionado (fundo preto): no Cinza o ícone fica branco
+        if ((state == QIcon::On || mode == QIcon::Selected) && !graphite()) ink = Qt::white;
+        if (mode == QIcon::Disabled) ink.setAlpha(90);
+
+        p.save();
+        p.setRenderHint(QPainter::Antialiasing, false);
+        for (int y = 0; y < 12; ++y) {
+            const char *row = m_rows[y];
+            for (int x = 0; x < 12 && row[x]; ++x) {
+                if (row[x] == '#') p.fillRect(left + x * scale, top + y * scale, scale, scale, ink);
+            }
+        }
+        p.restore();
+    }
+
+    const char *const *m_rows;
+};
+
+QIcon atritoIcon(const QString &kritaName)
+{
+    const QByteArray wanted = kritaName.toLatin1();
+    const char *atritoName = nullptr;
+    for (const AtritoIcons::Alias &alias : AtritoIcons::aliases) {
+        if (wanted == alias.kritaName) { atritoName = alias.atritoName; break; }
+    }
+    if (!atritoName) {
+        // o nome pode já ser um dos nossos (atrito_pincel)
+        if (!wanted.startsWith("atrito_")) return QIcon();
+        atritoName = wanted.constData() + 7;
+    }
+    for (const AtritoIcons::Bitmap &bitmap : AtritoIcons::bitmaps) {
+        if (qstrcmp(bitmap.name, atritoName) == 0) return QIcon(new BitmapIconEngine(bitmap.rows));
+    }
+    return QIcon();
 }
 
 } // namespace AtritoLook
