@@ -149,7 +149,10 @@ void KisColorSelector::updateSettings()
         ? KisColorSelectorConfiguration(KisColorSelectorConfiguration::Square, KisColorSelectorConfiguration::Slider,
                                         KisColorSelectorConfiguration::SV, KisColorSelectorConfiguration::H)
         : KisColorSelectorConfiguration();
-    setConfiguration(KisColorSelectorConfiguration::fromString(cfg.readEntry("colorSelectorConfiguration", defaultShape.toString())));
+    QString shape = cfg.readEntry("colorSelectorConfiguration", defaultShape.toString());
+    // o triângulo de fábrica do Krita (3|0|5|0) chega por uma configuração padrão; nos temas Atrito ele vira o quadrado
+    if (AtritoLook::active() && shape == QLatin1String("3|0|5|0")) shape = defaultShape.toString();
+    setConfiguration(KisColorSelectorConfiguration::fromString(shape));
 
     if (m_canvas && m_canvas->viewManager() && m_canvas->viewManager()->canvasResourceProvider()) {
         bool gamutMaskActive = m_canvas->viewManager()->canvasResourceProvider()->gamutMaskActive();
