@@ -1034,6 +1034,8 @@ void KisMainWindow::slotThemeChanged()
     group.writeEntry("Theme", d->themeManager->currentThemeName());
 #endif
     updateTheme();
+    // Atrito Illustra: o palco em volta da página acompanha o tema (Cinza ou Grafite)
+    KisConfigNotifier::instance()->notifyConfigChanged();
 
     // Make the other top level windows update as well
     Q_FOREACH (QWidget* topLevelWidget, qApp->topLevelWidgets()) {
