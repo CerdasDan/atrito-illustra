@@ -166,11 +166,29 @@ void AtritoWorkspaceTabs::applyWorkspace(const QString &workspace)
         QDockWidget *first = group.first();
         if (!previous) m_mainWindow->addDockWidget(Qt::RightDockWidgetArea, first);
         else m_mainWindow->splitDockWidget(previous, first, Qt::Vertical);
-        for (int i = 1; i < group.size(); ++i) m_mainWindow->tabifyDockWidget(first, group[i]);
         previous = first;
         rightColumn << first;
     }
-    for (QDockWidget *dock : shown) dock->show();
+    // as abas só depois de dividir a coluna; antes, o Qt juntava o painel seguinte no mesmo grupo
+    for (const QList<QDockWidget *> &group : right) {
+        for (int i = 1; i < group.size(); ++i) m_mainWindow->tabifyDockWidget(group.first(), group[i]);
+    }
+    // nomes curtos nos títulos, como no board
+    static const QHash<QString, QString> shortTitles = {
+        {QStringLiteral("ToolBox"), QStringLiteral("Ferramentas")},
+        {QStringLiteral("PresetDocker"), QStringLiteral("Pincéis")},
+        {QStringLiteral("ColorSelectorNg"), QStringLiteral("Cor")},
+        {QStringLiteral("SmallColorSelector"), QStringLiteral("Cor")},
+        {QStringLiteral("KisLayerBox"), QStringLiteral("Camadas")},
+        {QStringLiteral("OverviewDocker"), QStringLiteral("Navegador")},
+        {QStringLiteral("PaletteDocker"), QStringLiteral("Paleta")},
+        {QStringLiteral("DigitalMixer"), QStringLiteral("Misturador")},
+    };
+    for (QDockWidget *dock : shown) {
+        const QString title = shortTitles.value(dock->objectName());
+        if (!title.isEmpty()) dock->setWindowTitle(title);
+        dock->show();
+    }
     for (const QList<QDockWidget *> &group : right) group.first()->raise();
 
     // larguras e alturas do board aprovado

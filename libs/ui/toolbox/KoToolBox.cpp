@@ -7,6 +7,7 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
+#include <AtritoLook.h> // Atrito Illustra
 #include "KoToolBox_p.h"
 #include "KoToolBoxLayout_p.h"
 #include "KoToolBoxButton_p.h"
@@ -98,7 +99,8 @@ KoToolBox::KoToolBox()
     const int widgetsScreen = KisPortingUtils::getScreenNumberForWidget(QApplication::activeWindow());
     const int primaryScreen = 0; //In QT, primary screen should always be the first index of QGuiApplication::screens()
     const int screen = (widgetsScreen >= 0 && widgetsScreen < QGuiApplication::screens().size()) ? widgetsScreen : primaryScreen;
-    const int toolbuttonSize = buttonSize(screen);
+    // Atrito Illustra: nos temas Atrito, os ícones próprios (12 × 12) aparecem em dobro, 24 px
+    const int toolbuttonSize = AtritoLook::active() ? 24 : buttonSize(screen);
     KConfigGroup cfg =  KSharedConfig::openConfig()->group("KoToolBox");
     d->iconSize = cfg.readEntry("iconSize", toolbuttonSize);
 

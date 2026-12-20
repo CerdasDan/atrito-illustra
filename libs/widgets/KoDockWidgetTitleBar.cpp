@@ -95,7 +95,7 @@ void KoDockWidgetTitleBar::paintEvent(QPaintEvent*)
     // como os painéis do Atrito Studio
     if (AtritoLook::active()) {
         QFont titleFont(QStringLiteral("Boldonse"));
-        titleFont.setPixelSize(11);
+        titleFont.setPixelSize(10);
         if (d->titleLabel->font() != titleFont) d->titleLabel->setFont(titleFont);
         if (d->titleLabel->alignment() != Qt::AlignCenter) d->titleLabel->setAlignment(Qt::AlignCenter);
 

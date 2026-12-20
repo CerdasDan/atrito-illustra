@@ -1,6 +1,7 @@
 [advancedColorSelector]
 allowHorizontalLayout=true
-colorSelectorConfiguration=3|0|5|0
+# Atrito Illustra: quadrado de saturação e brilho com a faixa de matiz (era 3|0|5|0, o triângulo)
+colorSelectorConfiguration=1|4|6|0
 commonColorsAlignment=false
 commonColorsAutoUpdate=false
 commonColorsCount=12
