@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: windows-${{ github.ref }}
@@ -77,21 +78,13 @@ jobs:
       - name: Ferramentas do CI do Krita
         shell: pwsh
         run: |
-          # Às vezes o servidor da KDE recusa os computadores do GitHub (erro 403) e depois volta.
-          # Espera com calma, uma tentativa a cada 5 minutos, por até 2 horas; sem resposta, para aqui com o motivo.
-          function Baixar($pasta, [string[]]$pedido) {
-            for ($i = 1; $i -le 25; $i++) {
-              git clone @pedido $pasta --depth=1
-              if ($LASTEXITCODE -eq 0) { return }
-              Remove-Item -Recurse -Force $pasta -ErrorAction SilentlyContinue
-              Write-Host "Servidor da KDE não respondeu (tentativa $i). Nova tentativa em 5 minutos."
-              if ($i -lt 25) { Start-Sleep -Seconds 300 }
-            }
-            Write-Host "::error::O servidor da KDE (invent.kde.org) recusou o download das ferramentas de build. Não é erro do código: rode de novo mais tarde."
-            exit 1
-          }
-          Baixar "krita-deps-management" @("https://invent.kde.org/packaging/krita-deps-management.git", "-b", $env:DEPS_BRANCH)
-          Baixar "krita-deps-management/ci-utilities" @("https://invent.kde.org/packaging/krita-ci-utilities.git")
+          # Espelhos oficiais da KDE no GitHub: o invent.kde.org passou a recusar os computadores do GitHub (erro 403)
+          git clone https://github.com/KDE/krita-deps-management.git -b $env:DEPS_BRANCH --depth=1
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          git clone https://github.com/KDE/krita-ci-utilities.git krita-deps-management/ci-utilities -b master --depth=1
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python .github/atrito/sem_servidor.py krita-deps-management/ci-utilities/components/Package.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
           & "${{ github.workspace }}\venv\Scripts\python.exe" -m pip install -r krita-deps-management/requirements.txt
           & "${{ github.workspace }}\venv\Scripts\python.exe" -m pip install -r build-tools/ci-scripts/requirements-windows.txt
 
@@ -105,6 +98,20 @@ jobs:
           restore-keys: |
             illustra-win-${{ github.ref_name }}-
             illustra-win-
+
+      - name: Dependências guardadas (quando a branch ainda não tem cache)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $c = "${{ runner.temp }}\kdeci-cache"
+          New-Item -ItemType Directory -Force $c | Out-Null
+          if (@(Get-ChildItem $c -Filter *.tar).Count -ge 80) { Write-Host "já vieram no cache"; exit 0 }
+          $run = gh api "repos/${{ github.repository }}/actions/artifacts?name=illustra-dependencias" --jq '[.artifacts[] | select(.expired | not)][0].workflow_run.id'
+          if (-not $run) { Write-Host "::warning::Sem dependências guardadas; o build vai depender do servidor da KDE."; exit 0 }
+          gh run download $run -R "${{ github.repository }}" -n illustra-dependencias -D $c
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Write-Host "pacotes: $(@(Get-ChildItem $c -Filter *.tar).Count)"
 
       - name: Compilar o Atrito Illustra
         shell: pwsh
