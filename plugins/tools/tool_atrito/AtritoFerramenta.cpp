@@ -612,7 +612,8 @@ void AtritoFerramenta::endPrimaryAction(KoPointerEvent *e)
         en.entra = s->inteiro(QStringLiteral("exp"));
         if (!AtritoPagina::enche(v, m_b.toPoint(), en)) avisa("Escolha uma camada de desenho destravada");
     } else if (usa("reticula")) {
-        if (AtritoPagina::reticula(v, m_b.toPoint(), s->tipo(), s->inteiro(QStringLiteral("dens")) / 100.0, s->inteiro(QStringLiteral("lpi")), s->inteiro(QStringLiteral("ang")), s->inteiro(QStringLiteral("vao")))) {
+        if (!m_quadros.isEmpty() && AtritoPagina::quadroEm(m_quadros, m_b) < 0) avisa("Clique dentro de um quadro: a calha fica branca");
+        else if (AtritoPagina::reticula(v, m_b.toPoint(), s->tipo(), s->inteiro(QStringLiteral("dens")) / 100.0, s->inteiro(QStringLiteral("lpi")), s->inteiro(QStringLiteral("ang")), s->inteiro(QStringLiteral("vao")))) {
             if (AtritoPagina::camada(img(), T("Retículas"))) avisa("Retícula na camada Retículas");
         } else avisa("Clique numa área fechada, numa camada de desenho destravada");
     } else if (usa("linhas") && m_arrastou) {
