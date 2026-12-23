@@ -1,0 +1,39 @@
+# Atrito Illustra: guarda as bibliotecas já compiladas (Qt, KDE Frameworks etc.) que estão no
+# cache desta branch, para as outras branches usarem quando o servidor da KDE recusar o download.
+name: Guardar dependências
+
+on:
+  push:
+    branches: [v0.4-interface]
+    paths: ['.github/workflows/atrito_guarda_dependencias.yml']
+
+jobs:
+  guardar:
+    runs-on: windows-2022
+    steps:
+      - name: Restaurar cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.temp }}\ccache
+            ${{ runner.temp }}\kdeci-cache
+          key: illustra-win-v0.4-interface-guardar
+          restore-keys: |
+            illustra-win-v0.4-interface-
+          fail-on-cache-miss: true
+
+      - name: Conferir
+        shell: pwsh
+        run: |
+          $c = "${{ runner.temp }}\kdeci-cache"
+          $tar = @(Get-ChildItem $c -Filter *.tar).Count
+          $json = @(Get-ChildItem $c -Filter *.json).Count
+          Write-Host "pacotes: $tar tar, $json json"
+          if ($tar -lt 80 -or $tar -ne $json) { exit 1 }
+
+      - name: Guardar
+        uses: actions/upload-artifact@v4
+        with:
+          name: illustra-dependencias
+          path: ${{ runner.temp }}\kdeci-cache
+          retention-days: 90

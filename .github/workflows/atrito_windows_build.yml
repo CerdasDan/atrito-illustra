@@ -9,6 +9,8 @@ on:
     branches:
       - 'v*'
       - master
+    paths-ignore:
+      - '.github/**'
   workflow_dispatch:
 
 permissions:
