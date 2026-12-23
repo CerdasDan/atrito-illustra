@@ -77,8 +77,21 @@ jobs:
       - name: Ferramentas do CI do Krita
         shell: pwsh
         run: |
-          git clone https://invent.kde.org/packaging/krita-deps-management.git -b $env:DEPS_BRANCH --depth=1
-          git clone https://invent.kde.org/packaging/krita-ci-utilities.git krita-deps-management/ci-utilities --depth=1
+          # Às vezes o servidor da KDE recusa os computadores do GitHub (erro 403) e depois volta.
+          # Espera com calma, uma tentativa a cada 5 minutos, por até 2 horas; sem resposta, para aqui com o motivo.
+          function Baixar($pasta, [string[]]$pedido) {
+            for ($i = 1; $i -le 25; $i++) {
+              git clone @pedido $pasta --depth=1
+              if ($LASTEXITCODE -eq 0) { return }
+              Remove-Item -Recurse -Force $pasta -ErrorAction SilentlyContinue
+              Write-Host "Servidor da KDE não respondeu (tentativa $i). Nova tentativa em 5 minutos."
+              if ($i -lt 25) { Start-Sleep -Seconds 300 }
+            }
+            Write-Host "::error::O servidor da KDE (invent.kde.org) recusou o download das ferramentas de build. Não é erro do código: rode de novo mais tarde."
+            exit 1
+          }
+          Baixar "krita-deps-management" @("https://invent.kde.org/packaging/krita-deps-management.git", "-b", $env:DEPS_BRANCH)
+          Baixar "krita-deps-management/ci-utilities" @("https://invent.kde.org/packaging/krita-ci-utilities.git")
           & "${{ github.workspace }}\venv\Scripts\python.exe" -m pip install -r krita-deps-management/requirements.txt
           & "${{ github.workspace }}\venv\Scripts\python.exe" -m pip install -r build-tools/ci-scripts/requirements-windows.txt
 
