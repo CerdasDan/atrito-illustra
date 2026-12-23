@@ -136,9 +136,8 @@
 #include "kis_paintop_box.h"
 #include "KisPart.h"
 #include "KisResourceServerProvider.h"
-#include "AtritoWorkspaceTabs.h" // Atrito Illustra
+#include "atrito/AtritoJanela.h" // Atrito Illustra
 #include "AtritoScreenshots.h" // Atrito Illustra
-#include "AtritoDocumentTabs.h" // Atrito Illustra
 #include "kis_signal_compressor_with_param.h"
 #include "kis_statusbar.h"
 #include "KisView.h"
@@ -332,6 +331,7 @@ public:
     QUuid workspaceBorrowedBy;
 
     KateCommandBar *commandBar {nullptr};
+    AtritoJanela *atrito {nullptr}; // Atrito Illustra: a janela do app
 
     KisActionManager * actionManager() {
         return viewManager->actionManager();
@@ -711,13 +711,11 @@ KisMainWindow::KisMainWindow(QUuid uuid)
         menuBar()->setVisible(true);
     }
 
-    // Atrito Illustra: espaços de trabalho como abas na barra de menus (só nos temas Atrito)
-    {
-        AtritoWorkspaceTabs *atritoTabs = new AtritoWorkspaceTabs(this);
-        menuBar()->setCornerWidget(atritoTabs, Qt::TopRightCorner);
-        connect(this, SIGNAL(themeChanged()), atritoTabs, SLOT(updateVisibility()));
-        AtritoScreenshots::startIfRequested(this);
-    }
+    // Atrito Illustra: a janela é nossa. A área das páginas do Krita vai para dentro dela e o resto
+    // (menus, barras e painéis do Krita) continua existindo, mas não aparece.
+    d->atrito = new AtritoJanela(this, takeCentralWidget());
+    setCentralWidget(d->atrito);
+    AtritoScreenshots::startIfRequested(this);
 
     this->winId(); // Ensures the native window has been created.
 
@@ -764,6 +762,7 @@ KisMainWindow::KisMainWindow(QUuid uuid)
     }
 
     applyMainWindowSettings(d->windowStateConfig);
+    d->atrito->escondeKrita(); // Atrito Illustra
 }
 
 KisMainWindow::~KisMainWindow()
@@ -888,7 +887,7 @@ void KisMainWindow::showView(KisView *imageView, QMdiSubWindow *subwin)
         subwin->setOption(QMdiSubWindow::RubberBandMove, cfg.readEntry<int>("mdi_rubberband", cfg.useOpenGL()));
         subwin->setOption(QMdiSubWindow::RubberBandResize, cfg.readEntry<int>("mdi_rubberband", cfg.useOpenGL()));
         subwin->setWindowIcon(qApp->windowIcon());
-        AtritoDocumentTabs::install(d->mdiArea); // Atrito Illustra: aba do documento no estilo do Studio
+        AtritoJanela::semAbas(d->mdiArea); // Atrito Illustra: o nome do desenho fica no nosso título
 
 #ifdef Q_OS_MACOS
         connect(subwin, SIGNAL(destroyed()), SLOT(updateSubwindowFlags()));
@@ -1113,11 +1112,13 @@ void KisMainWindow::customizeTabBar()
 
 bool KisMainWindow::canvasDetached() const
 {
+    if (d->atrito) return false; // Atrito Illustra
     return centralWidget() != d->widgetStack;
 }
 
 void KisMainWindow::setCanvasDetached(bool detach)
 {
+    if (d->atrito) return; // Atrito Illustra: a página fica sempre dentro da nossa janela
 #ifdef Q_OS_ANDROID
     if (detach) {
         QMessageBox::warning(this, i18nc("@title:window", "Krita"),
@@ -1544,7 +1545,9 @@ bool KisMainWindow::saveDocument(KisDocument *document, bool saveas, bool isExpo
 
             if (!isExporting) {
                 // If Saving, use the document's mimetype, or if that is empty, kra, which is the safest.
-                dialog.setDefaultDir(suggestedURL.isEmpty() ? proposedPath : suggestedURL.toLocalFile(), true);
+                // Atrito Illustra: o arquivo novo já sugere o nome que aparece em cima da página
+                const QString atritoNome = document->image() ? document->image()->objectName() : QString();
+                dialog.setDefaultDir(!suggestedURL.isEmpty() ? suggestedURL.toLocalFile() : atritoNome.isEmpty() ? proposedPath : proposedPath + "/" + atritoNome + ".kra", true);
                 default_mime_type = document->mimeType().isEmpty() ? nativeFormat : document->mimeType();
             }
             dialog.setMimeTypeFilters(mimeFilter, QString::fromLatin1(default_mime_type));
@@ -1770,6 +1773,11 @@ void KisMainWindow::showEvent(QShowEvent *event)
 
 void KisMainWindow::setMainWindowLayoutForCurrentMainWidget(int widgetIndex, bool widgetIndexChanged)
 {
+    // Atrito Illustra: o layout é fixo e é nosso
+    if (d->atrito) {
+        d->atrito->escondeKrita();
+        return;
+    }
 
     if (widgetIndex == 0) {
         if (widgetIndexChanged) {
@@ -1894,6 +1902,8 @@ void KisMainWindow::switchTab(int index)
 
 void KisMainWindow::showWelcomeScreen(bool show)
 {
+    // Atrito Illustra: sem nenhum arquivo aberto, a tela inicial é a nossa
+    if (show && d->atrito) QTimer::singleShot(0, d->atrito, [this] { if (!activeView()) d->atrito->abreInicio(); });
     const int currentIndex = show ? 0 : 1;
     if (d->widgetStack->currentIndex() != currentIndex) {
         setUpdatesEnabled(false);
@@ -2061,6 +2071,11 @@ const KConfigGroup &KisMainWindow::windowStateConfig() const
 
 void KisMainWindow::saveWindowState(bool restoreNormalState)
 {
+    // Atrito Illustra: só o tamanho e o lugar da janela são guardados
+    if (d->atrito) {
+        d->windowStateConfig.writeEntry("ko_geometry", saveGeometry().toBase64());
+        return;
+    }
     // We don't need to save welcome page's layout
     if (d->widgetStack->currentIndex() == 0) {
         // TODO(sh_zam): We should still save position/geometry, right?
@@ -2711,6 +2726,11 @@ QList<KoCanvasObserverBase*> KisMainWindow::canvasObservers() const
 
 void KisMainWindow::toggleDockersVisibility(bool visible, bool onWelcomePage)
 {
+    // Atrito Illustra: esconder painéis esconde os nossos
+    if (d->atrito) {
+        if (!onWelcomePage) d->atrito->setSoTela(!visible);
+        return;
+    }
     if (!visible) {
         d->dockerStateBeforeHiding = saveState();
 
@@ -3370,6 +3390,7 @@ void KisMainWindow::initializeGeometry()
 
         move(x,y);
         setGeometry(geometry().x(), geometry().y(), w, h);
+        setWindowState(windowState() | Qt::WindowMaximized); // Atrito Illustra: na primeira vez abre na tela toda
     }
 #ifdef Q_OS_ANDROID
     // We handle full-screening differently on Android, see viewFullScreen.

@@ -68,6 +68,7 @@ public:
     void setMirroring(bool horizontal, bool vertical);
     qreal opacity() const;
     QString compositeOpId() const;
+    void setCompositeOpId(const QString &id); // Atrito Illustra: para as amostras de pincel
 
     KoPatternSP currentPattern() const;
     KoColor currentFgColor() const;

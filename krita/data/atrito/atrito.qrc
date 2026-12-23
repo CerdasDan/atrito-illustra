@@ -6,6 +6,15 @@
     <qresource prefix="/atrito/fonts">
         <file alias="Aleo-Regular.ttf">fonts/Aleo-Regular.ttf</file>
         <file alias="Boldonse-Regular.ttf">fonts/Boldonse-Regular.ttf</file>
+        <file alias="Aleo-Bold.ttf">fonts/Aleo-Bold.ttf</file>
+        <file alias="ComicNeue-Bold.ttf">fonts/ComicNeue-Bold.ttf</file>
+        <file alias="Bangers-Regular.ttf">fonts/Bangers-Regular.ttf</file>
+    </qresource>
+    <qresource prefix="/atrito/interface">
+        <file alias="interface.json">interface/interface.json</file>
+        <file alias="capa_ilustracao.png">interface/capa_ilustracao.png</file>
+        <file alias="capa_quadrinhos.png">interface/capa_quadrinhos.png</file>
+        <file alias="capa_pintura.png">interface/capa_pintura.png</file>
     </qresource>
     <qresource prefix="/atrito/qss">
         <file alias="cinza.qss">qss/cinza.qss</file>

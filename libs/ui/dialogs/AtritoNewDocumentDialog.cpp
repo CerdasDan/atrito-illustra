@@ -5,6 +5,9 @@
  */
 
 #include "AtritoNewDocumentDialog.h"
+#include "atrito/AtritoJanela.h"
+#include "atrito/AtritoMotor.h"
+#include <kis_node.h>
 
 #include <AtritoLook.h>
 #include <KisDocument.h>
@@ -670,8 +673,16 @@ void AtritoNewDocumentDialog::slotCreate()
         doc->setGuidesConfig(guides);
     }
 
+    // as camadas e a aba são as mesmas da tela inicial
+    m_aba = p.category == QLatin1String("quadrinhos") || p.category == QLatin1String("manga") || p.category == QLatin1String("webtoon")
+        ? QStringLiteral("quadrinhos") : QStringLiteral("ilustracao");
+    KisNodeSP ativa = AtritoMotor::camadasDaAba(doc, doc->image(), m_aba);
     doc->setModified(false);
     rememberRecent(p);
-    KisPart::instance()->startCustomDocument(doc);
+    KisPart::instance()->addDocument(doc);
+    if (AtritoJanela *janela = AtritoJanela::instancia()) {
+        janela->motor()->janela()->addViewAndNotifyLoadingCompleted(doc);
+        janela->motor()->comeca(ativa);
+    }
     accept();
 }

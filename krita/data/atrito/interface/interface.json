@@ -1,0 +1,3266 @@
+{
+ "ferramentas": [
+  {
+   "id": "caneta",
+   "nome": "Caneta",
+   "tecla": "P",
+   "sobre": "Arte-final: traço preto, limpo e definido.",
+   "tipos": [
+    {
+     "id": "gpen",
+     "nome": "Bico G",
+     "sobre": "A pena clássica de quadrinho. Engrossa com a pressão.",
+     "pincel": "d)_Ink-3_Gpen.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 9
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "mapa",
+     "nome": "Bico fino",
+     "sobre": "Para cabelo, olho e detalhe.",
+     "pincel": "b)_Basic-5_Size_default.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 4
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "tecnica",
+     "nome": "Caneta técnica",
+     "sobre": "Mesma espessura do começo ao fim.",
+     "pincel": "d)_Ink-2_Fineliner.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 4
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": false
+      }
+     ]
+    },
+    {
+     "id": "nanquimseco",
+     "nome": "Nanquim seco",
+     "sobre": "Falha de propósito, como pincel com pouca tinta.",
+     "pincel": "d)_Ink-8_Sumi-e.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 16
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "marcador",
+     "nome": "Marcador",
+     "sobre": "Traço largo e transparente.",
+     "pincel": "d)_Ink-2_Fineliner.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 34
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 60
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lapis",
+   "nome": "Lápis",
+   "tecla": "L",
+   "sobre": "Esboço e textura de grafite.",
+   "tipos": [
+    {
+     "id": "hb",
+     "nome": "Lápis HB",
+     "pincel": "c)_Pencil-4_Soft.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 5
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 80
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "b6",
+     "nome": "Lápis 6B",
+     "pincel": "c)_Pencil-3_Large_4B.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 14
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 85
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "azul",
+     "nome": "Lápis azul",
+     "sobre": "Esboço em azul, fácil de separar da arte-final.",
+     "pincel": "c)_Pencil-4_Soft.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "cor": "#4a90d9",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 5
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 75
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "carvao",
+     "nome": "Carvão",
+     "pincel": "h)_Charcoal_pencil_large.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 40
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 80
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "giz",
+     "nome": "Giz pastel",
+     "pincel": "h)_Chalk_Grainy.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 46
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 80
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pincel",
+   "nome": "Pincel",
+   "tecla": "B",
+   "sobre": "Pincéis de uso geral para cor.",
+   "tipos": [
+    {
+     "id": "redondo",
+     "nome": "Redondo macio",
+     "pincel": "b)_Basic-4_Flow_Opacity.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 60
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 90
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "chapado",
+     "nome": "Chapado",
+     "sobre": "Cor lisa, sem textura.",
+     "pincel": "b)_Basic-2_Opacity.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 40
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": false
+      }
+     ]
+    },
+    {
+     "id": "nanquim",
+     "nome": "Pincel de nanquim",
+     "pincel": "d)_Ink-7_Brush_Rough.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 24
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "cerdas",
+     "nome": "Cerdas",
+     "pincel": "f)_Bristles-1_Details.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 50
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "oleo",
+   "nome": "Óleo",
+   "tecla": "O",
+   "sobre": "Tinta grossa que mistura com o que já está na tela.",
+   "tipos": [
+    {
+     "id": "oleochato",
+     "nome": "Óleo chato",
+     "pincel": "i)_Wet_Bristles_Rough.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 60
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      },
+      {
+       "k": "mist",
+       "nome": "Mistura com o fundo",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 100,
+       "un": "%",
+       "v": 45
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 2
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ],
+     "mistura": true
+    },
+    {
+     "id": "oleoredondo",
+     "nome": "Óleo redondo",
+     "pincel": "i)_Wet_Paint_Details.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 40
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      },
+      {
+       "k": "mist",
+       "nome": "Mistura com o fundo",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 100,
+       "un": "%",
+       "v": 30
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 2
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ],
+     "mistura": true
+    },
+    {
+     "id": "cerdas2",
+     "nome": "Cerda dura",
+     "pincel": "i)_Wet_Bristles.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 60
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 2
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "espatula",
+     "nome": "Espátula",
+     "pincel": "i)_Wet_Knife.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 80
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      },
+      {
+       "k": "mist",
+       "nome": "Mistura com o fundo",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 100,
+       "un": "%",
+       "v": 75
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 2
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": false
+      }
+     ],
+     "mistura": true
+    }
+   ]
+  },
+  {
+   "id": "aquarela",
+   "nome": "Aquarela",
+   "tecla": "W",
+   "sobre": "Transparente, com a borda mais escura.",
+   "tipos": [
+    {
+     "id": "aguada",
+     "nome": "Aguada",
+     "pincel": "j)_Waterpaint_Hard_Edges.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 70
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 85
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "aqdetalhe",
+     "nome": "Detalhe",
+     "pincel": "j)_WaterC_Basic_Round-Fringe_02.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 18
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 90
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "mancha",
+     "nome": "Mancha",
+     "pincel": "j)_WaterC_Basic_Round-Grain.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 140
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 80
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aerografo",
+   "nome": "Aerógrafo",
+   "tecla": "A",
+   "sobre": "Sombra e luz suaves.",
+   "tipos": [
+    {
+     "id": "suave",
+     "nome": "Suave",
+     "pincel": "b)_Airbrush_Soft.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 140
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 70
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "spray",
+     "nome": "Spray",
+     "pincel": "y)_Texture_Spray.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 120
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 80
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "luz",
+     "nome": "Luz",
+     "sobre": "Clareia o que está embaixo.",
+     "pincel": "l)_Adjust_Dodge.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 160
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 60
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "borracha",
+   "nome": "Borracha",
+   "tecla": "E",
+   "sobre": "Apaga na camada escolhida.",
+   "tipos": [
+    {
+     "id": "bdura",
+     "nome": "Dura",
+     "pincel": "a)_Eraser_Circle.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "apaga": true,
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 30
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": false
+      }
+     ]
+    },
+    {
+     "id": "bmacia",
+     "nome": "Macia",
+     "pincel": "a)_Eraser_Soft.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "apaga": true,
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 80
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "bseca",
+     "nome": "Limpa-tipos",
+     "pincel": "h)_Chalk_Soft.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "apaga": true,
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 50
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 60
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 6
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "misturar",
+   "nome": "Misturar",
+   "tecla": "J",
+   "sobre": "Arrasta e suaviza a tinta que já está na tela.",
+   "tipos": [
+    {
+     "id": "dedo",
+     "nome": "Dedo",
+     "pincel": "k)_Blender_Smear.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 50
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 80
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 2
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    },
+    {
+     "id": "suavizar",
+     "nome": "Suavizar",
+     "pincel": "k)_Blender_Blur.kpp",
+     "motor": "KritaShape/KisToolBrush",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Tamanho",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 300,
+       "un": "px",
+       "curva": 2.4,
+       "v": 90
+      },
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 80
+      },
+      {
+       "k": "est",
+       "nome": "Estabilizador",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "",
+       "dica": "Segura a mão tremida. Quanto maior, mais firme o traço.",
+       "v": 2
+      },
+      {
+       "k": "pres",
+       "nome": "Pressão da caneta muda o tamanho",
+       "tipo": "liga",
+       "v": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "balde",
+   "nome": "Balde",
+   "tecla": "G",
+   "sobre": "Enche uma área com a cor atual.",
+   "tipos": [
+    {
+     "id": "todas",
+     "nome": "Olhar todas as camadas",
+     "sobre": "Respeita o traço das outras camadas.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "tol",
+       "nome": "Tolerância",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 100,
+       "un": "",
+       "dica": "Quanto maior, mais cores parecidas entram.",
+       "v": 25
+      },
+      {
+       "k": "vao",
+       "nome": "Fechar vãos no traço",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 12,
+       "un": "px",
+       "dica": "Não deixa a cor escapar por falhas pequenas.",
+       "v": 3
+      },
+      {
+       "k": "exp",
+       "nome": "Entrar embaixo do traço",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 6,
+       "un": "px",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "id": "esta",
+     "nome": "Só esta camada",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "tol",
+       "nome": "Tolerância",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 100,
+       "un": "",
+       "dica": "Quanto maior, mais cores parecidas entram.",
+       "v": 25
+      },
+      {
+       "k": "vao",
+       "nome": "Fechar vãos no traço",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 12,
+       "un": "px",
+       "dica": "Não deixa a cor escapar por falhas pequenas.",
+       "v": 3
+      },
+      {
+       "k": "exp",
+       "nome": "Entrar embaixo do traço",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 6,
+       "un": "px",
+       "v": 1
+      }
+     ]
+    },
+    {
+     "id": "cercar",
+     "nome": "Cercar e encher",
+     "sobre": "Faça um laço em volta: tudo que está fechado dentro dele é pintado.",
+     "motor": "KisToolEncloseAndFill",
+     "ajustes": [
+      {
+       "k": "tol",
+       "nome": "Tolerância",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 100,
+       "un": "",
+       "dica": "Quanto maior, mais cores parecidas entram.",
+       "v": 25
+      },
+      {
+       "k": "vao",
+       "nome": "Fechar vãos no traço",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 12,
+       "un": "px",
+       "dica": "Não deixa a cor escapar por falhas pequenas.",
+       "v": 3
+      },
+      {
+       "k": "exp",
+       "nome": "Entrar embaixo do traço",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 6,
+       "un": "px",
+       "v": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "degrade",
+   "nome": "Degradê",
+   "tecla": "D",
+   "sobre": "Arraste para definir a direção.",
+   "tipos": [
+    {
+     "id": "transp",
+     "nome": "Cor até transparente",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      }
+     ]
+    },
+    {
+     "id": "fundo",
+     "nome": "Cor até a segunda cor",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      }
+     ]
+    },
+    {
+     "id": "radial",
+     "nome": "Circular",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "op",
+       "nome": "Opacidade",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 100,
+       "un": "%",
+       "v": 100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "contagotas",
+   "nome": "Conta-gotas",
+   "tecla": "I",
+   "sobre": "Pega uma cor da página. Atalho: segure Alt com qualquer pincel.",
+   "tipos": [
+    {
+     "id": "todas",
+     "nome": "Cor que aparece na tela",
+     "motor": "KritaSelected/KisToolColorSampler",
+     "ajustes": []
+    },
+    {
+     "id": "esta",
+     "nome": "Cor desta camada",
+     "motor": "KritaSelected/KisToolColorSampler",
+     "ajustes": []
+    }
+   ]
+  },
+  {
+   "id": "forma",
+   "nome": "Formas",
+   "tecla": "U",
+   "sobre": "Linhas e formas prontas.",
+   "tipos": [
+    {
+     "id": "linha",
+     "nome": "Linha reta",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Espessura",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 80,
+       "un": "px",
+       "curva": 2.4,
+       "v": 6
+      }
+     ]
+    },
+    {
+     "id": "ret",
+     "nome": "Retângulo",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Espessura",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 80,
+       "un": "px",
+       "curva": 2.4,
+       "v": 6
+      },
+      {
+       "k": "cheia",
+       "nome": "Preencher com a cor",
+       "tipo": "liga",
+       "v": false
+      }
+     ]
+    },
+    {
+     "id": "elipse",
+     "nome": "Elipse",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Espessura",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 80,
+       "un": "px",
+       "curva": 2.4,
+       "v": 6
+      },
+      {
+       "k": "cheia",
+       "nome": "Preencher com a cor",
+       "tipo": "liga",
+       "v": false
+      }
+     ]
+    },
+    {
+     "id": "tri",
+     "nome": "Triângulo",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "tam",
+       "nome": "Espessura",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 80,
+       "un": "px",
+       "curva": 2.4,
+       "v": 6
+      },
+      {
+       "k": "cheia",
+       "nome": "Preencher com a cor",
+       "tipo": "liga",
+       "v": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "regua",
+   "nome": "Réguas",
+   "tecla": "R",
+   "sobre": "Qualquer pincel gruda na régua que estiver na página.",
+   "tipos": [
+    {
+     "id": "reta",
+     "nome": "Reta",
+     "sobre": "Arraste para posicionar. O traço corre na beirada.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": []
+    },
+    {
+     "id": "curva",
+     "nome": "Curva",
+     "sobre": "Arraste e depois puxe o ponto do meio.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": []
+    },
+    {
+     "id": "elipse",
+     "nome": "Elipse",
+     "sobre": "Arraste para criar.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": []
+    },
+    {
+     "id": "figura",
+     "nome": "Retângulo",
+     "sobre": "Arraste para criar.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": []
+    },
+    {
+     "id": "paralela",
+     "nome": "Paralelas",
+     "sobre": "Arraste na direção. Todo traço sai nesse ângulo.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": []
+    },
+    {
+     "id": "radial",
+     "nome": "Radial",
+     "sobre": "Clique no centro. Todo traço aponta para ele.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": []
+    },
+    {
+     "id": "concentrica",
+     "nome": "Círculos concêntricos",
+     "sobre": "Clique no centro.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": []
+    },
+    {
+     "id": "simetria",
+     "nome": "Simetria",
+     "sobre": "Arraste o eixo. O que você desenha de um lado aparece no outro.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "lados",
+       "nome": "Lados",
+       "tipo": "escolha",
+       "op": [
+        2,
+        4,
+        6,
+        8,
+        12
+       ],
+       "v": 2
+      }
+     ]
+    },
+    {
+     "id": "persp1",
+     "nome": "Perspectiva de 1 ponto",
+     "sobre": "Clique na altura do horizonte.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "raios",
+       "nome": "Linhas na tela",
+       "tipo": "faixa",
+       "min": 4,
+       "max": 36,
+       "un": "",
+       "v": 14
+      }
+     ]
+    },
+    {
+     "id": "persp2",
+     "nome": "Perspectiva de 2 pontos",
+     "sobre": "Clique na altura do horizonte.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "raios",
+       "nome": "Linhas na tela",
+       "tipo": "faixa",
+       "min": 4,
+       "max": 36,
+       "un": "",
+       "v": 14
+      }
+     ]
+    },
+    {
+     "id": "persp3",
+     "nome": "Perspectiva de 3 pontos",
+     "sobre": "Clique na altura do horizonte.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "raios",
+       "nome": "Linhas na tela",
+       "tipo": "faixa",
+       "min": 4,
+       "max": 36,
+       "un": "",
+       "v": 14
+      }
+     ]
+    },
+    {
+     "id": "guia",
+     "nome": "Linha-guia",
+     "sobre": "Arraste de lado ou para baixo.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": []
+    }
+   ]
+  },
+  {
+   "id": "texto",
+   "nome": "Texto",
+   "tecla": "T",
+   "sobre": "Clique onde o texto começa.",
+   "tipos": [
+    {
+     "id": "livre",
+     "nome": "Texto",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "fonte",
+       "nome": "Letra",
+       "tipo": "escolha",
+       "op": [
+        "Comic Neue",
+        "Aleo",
+        "Bangers",
+        "Boldonse"
+       ],
+       "v": "Comic Neue"
+      },
+      {
+       "k": "corpo",
+       "nome": "Tamanho da letra",
+       "tipo": "faixa",
+       "min": 10,
+       "max": 120,
+       "un": "px",
+       "v": 30
+      }
+     ]
+    },
+    {
+     "id": "ono",
+     "nome": "Onomatopeia",
+     "sobre": "BUM, CRASH, POF: letra grande com contorno.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "fonte",
+       "nome": "Letra",
+       "tipo": "escolha",
+       "op": [
+        "Comic Neue",
+        "Aleo",
+        "Bangers",
+        "Boldonse"
+       ],
+       "v": "Bangers"
+      },
+      {
+       "k": "corpo",
+       "nome": "Tamanho da letra",
+       "tipo": "faixa",
+       "min": 30,
+       "max": 260,
+       "un": "px",
+       "v": 110
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "requadro",
+   "nome": "Requadro",
+   "tecla": "K",
+   "sobre": "Monta os quadros da página.",
+   "tipos": [
+    {
+     "id": "cortar",
+     "nome": "Cortar um quadro",
+     "sobre": "Passe a linha por cima do quadro, reta ou inclinada. A calha abre sozinha.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "calhah",
+       "nome": "Calha entre as tiras",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "mm",
+       "v": 7
+      },
+      {
+       "k": "calhav",
+       "nome": "Calha entre os quadros",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "mm",
+       "v": 4
+      },
+      {
+       "k": "esp",
+       "nome": "Espessura da borda",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "px",
+       "v": 5
+      }
+     ]
+    },
+    {
+     "id": "novo",
+     "nome": "Quadro novo",
+     "sobre": "Arraste para criar.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "calhah",
+       "nome": "Calha entre as tiras",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "mm",
+       "v": 7
+      },
+      {
+       "k": "calhav",
+       "nome": "Calha entre os quadros",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "mm",
+       "v": 4
+      },
+      {
+       "k": "esp",
+       "nome": "Espessura da borda",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "px",
+       "v": 5
+      }
+     ]
+    },
+    {
+     "id": "modelos",
+     "nome": "Modelos de página",
+     "sobre": "Escolha uma divisão pronta abaixo.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "tipo": "modelos"
+      },
+      {
+       "k": "calhah",
+       "nome": "Calha entre as tiras",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "mm",
+       "v": 7
+      },
+      {
+       "k": "calhav",
+       "nome": "Calha entre os quadros",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "mm",
+       "v": 4
+      },
+      {
+       "k": "esp",
+       "nome": "Espessura da borda",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 20,
+       "un": "px",
+       "v": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "balao",
+   "nome": "Balão",
+   "tecla": "Q",
+   "sobre": "Arraste para criar e já saia escrevendo.",
+   "tipos": [
+    {
+     "id": "oval",
+     "nome": "Fala",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "fonte",
+       "nome": "Letra",
+       "tipo": "escolha",
+       "op": [
+        "Comic Neue",
+        "Aleo",
+        "Bangers",
+        "Boldonse"
+       ],
+       "v": "Comic Neue"
+      },
+      {
+       "k": "corpo",
+       "nome": "Tamanho da letra",
+       "tipo": "faixa",
+       "min": 10,
+       "max": 80,
+       "un": "px",
+       "v": 26
+      },
+      {
+       "k": "esp",
+       "nome": "Espessura da borda",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 14,
+       "un": "px",
+       "v": 4
+      }
+     ]
+    },
+    {
+     "id": "pensa",
+     "nome": "Pensamento",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "fonte",
+       "nome": "Letra",
+       "tipo": "escolha",
+       "op": [
+        "Comic Neue",
+        "Aleo",
+        "Bangers",
+        "Boldonse"
+       ],
+       "v": "Comic Neue"
+      },
+      {
+       "k": "corpo",
+       "nome": "Tamanho da letra",
+       "tipo": "faixa",
+       "min": 10,
+       "max": 80,
+       "un": "px",
+       "v": 26
+      },
+      {
+       "k": "esp",
+       "nome": "Espessura da borda",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 14,
+       "un": "px",
+       "v": 4
+      }
+     ]
+    },
+    {
+     "id": "grito",
+     "nome": "Grito",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "fonte",
+       "nome": "Letra",
+       "tipo": "escolha",
+       "op": [
+        "Comic Neue",
+        "Aleo",
+        "Bangers",
+        "Boldonse"
+       ],
+       "v": "Comic Neue"
+      },
+      {
+       "k": "corpo",
+       "nome": "Tamanho da letra",
+       "tipo": "faixa",
+       "min": 10,
+       "max": 80,
+       "un": "px",
+       "v": 26
+      },
+      {
+       "k": "esp",
+       "nome": "Espessura da borda",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 14,
+       "un": "px",
+       "v": 4
+      }
+     ]
+    },
+    {
+     "id": "sussurro",
+     "nome": "Sussurro",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "fonte",
+       "nome": "Letra",
+       "tipo": "escolha",
+       "op": [
+        "Comic Neue",
+        "Aleo",
+        "Bangers",
+        "Boldonse"
+       ],
+       "v": "Comic Neue"
+      },
+      {
+       "k": "corpo",
+       "nome": "Tamanho da letra",
+       "tipo": "faixa",
+       "min": 10,
+       "max": 80,
+       "un": "px",
+       "v": 26
+      },
+      {
+       "k": "esp",
+       "nome": "Espessura da borda",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 14,
+       "un": "px",
+       "v": 4
+      }
+     ]
+    },
+    {
+     "id": "ret",
+     "nome": "Rádio ou máquina",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "fonte",
+       "nome": "Letra",
+       "tipo": "escolha",
+       "op": [
+        "Comic Neue",
+        "Aleo",
+        "Bangers",
+        "Boldonse"
+       ],
+       "v": "Comic Neue"
+      },
+      {
+       "k": "corpo",
+       "nome": "Tamanho da letra",
+       "tipo": "faixa",
+       "min": 10,
+       "max": 80,
+       "un": "px",
+       "v": 26
+      },
+      {
+       "k": "esp",
+       "nome": "Espessura da borda",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 14,
+       "un": "px",
+       "v": 4
+      }
+     ]
+    },
+    {
+     "id": "caixa",
+     "nome": "Narração",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "fonte",
+       "nome": "Letra",
+       "tipo": "escolha",
+       "op": [
+        "Comic Neue",
+        "Aleo",
+        "Bangers",
+        "Boldonse"
+       ],
+       "v": "Comic Neue"
+      },
+      {
+       "k": "corpo",
+       "nome": "Tamanho da letra",
+       "tipo": "faixa",
+       "min": 10,
+       "max": 80,
+       "un": "px",
+       "v": 26
+      },
+      {
+       "k": "esp",
+       "nome": "Espessura da borda",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 14,
+       "un": "px",
+       "v": 4
+      }
+     ]
+    },
+    {
+     "id": "rabicho",
+     "nome": "Pôr rabicho",
+     "sobre": "Arraste do balão até a boca de quem fala.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": []
+    }
+   ]
+  },
+  {
+   "id": "reticula",
+   "nome": "Retículas",
+   "tecla": "M",
+   "sobre": "Clique numa área fechada para preencher com pontos.",
+   "tipos": [
+    {
+     "id": "pontos",
+     "nome": "Pontos",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "dens",
+       "nome": "Escuro",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 90,
+       "un": "%",
+       "v": 30
+      },
+      {
+       "k": "lpi",
+       "nome": "Linhas por polegada",
+       "tipo": "faixa",
+       "min": 15,
+       "max": 75,
+       "un": "lpi",
+       "dica": "Números menores deixam os pontos maiores.",
+       "v": 45
+      },
+      {
+       "k": "ang",
+       "nome": "Ângulo",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 90,
+       "un": "°",
+       "v": 45
+      },
+      {
+       "k": "vao",
+       "nome": "Fechar vãos no traço",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 12,
+       "un": "px",
+       "dica": "Não deixa a cor escapar por falhas pequenas.",
+       "v": 3
+      }
+     ]
+    },
+    {
+     "id": "linhas",
+     "nome": "Linhas",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "dens",
+       "nome": "Escuro",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 90,
+       "un": "%",
+       "v": 30
+      },
+      {
+       "k": "lpi",
+       "nome": "Linhas por polegada",
+       "tipo": "faixa",
+       "min": 15,
+       "max": 75,
+       "un": "lpi",
+       "dica": "Números menores deixam os pontos maiores.",
+       "v": 45
+      },
+      {
+       "k": "ang",
+       "nome": "Ângulo",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 90,
+       "un": "°",
+       "v": 45
+      },
+      {
+       "k": "vao",
+       "nome": "Fechar vãos no traço",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 12,
+       "un": "px",
+       "dica": "Não deixa a cor escapar por falhas pequenas.",
+       "v": 3
+      }
+     ]
+    },
+    {
+     "id": "cruz",
+     "nome": "Linhas cruzadas",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "dens",
+       "nome": "Escuro",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 90,
+       "un": "%",
+       "v": 30
+      },
+      {
+       "k": "lpi",
+       "nome": "Linhas por polegada",
+       "tipo": "faixa",
+       "min": 15,
+       "max": 75,
+       "un": "lpi",
+       "dica": "Números menores deixam os pontos maiores.",
+       "v": 45
+      },
+      {
+       "k": "ang",
+       "nome": "Ângulo",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 90,
+       "un": "°",
+       "v": 45
+      },
+      {
+       "k": "vao",
+       "nome": "Fechar vãos no traço",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 12,
+       "un": "px",
+       "dica": "Não deixa a cor escapar por falhas pequenas.",
+       "v": 3
+      }
+     ]
+    },
+    {
+     "id": "areia",
+     "nome": "Areia",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "dens",
+       "nome": "Escuro",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 90,
+       "un": "%",
+       "v": 30
+      },
+      {
+       "k": "lpi",
+       "nome": "Linhas por polegada",
+       "tipo": "faixa",
+       "min": 15,
+       "max": 75,
+       "un": "lpi",
+       "dica": "Números menores deixam os pontos maiores.",
+       "v": 45
+      },
+      {
+       "k": "ang",
+       "nome": "Ângulo",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 90,
+       "un": "°",
+       "v": 45
+      },
+      {
+       "k": "vao",
+       "nome": "Fechar vãos no traço",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 12,
+       "un": "px",
+       "dica": "Não deixa a cor escapar por falhas pequenas.",
+       "v": 3
+      }
+     ]
+    },
+    {
+     "id": "grad",
+     "nome": "Pontos em degradê",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "dens",
+       "nome": "Escuro",
+       "tipo": "faixa",
+       "min": 5,
+       "max": 90,
+       "un": "%",
+       "v": 30
+      },
+      {
+       "k": "lpi",
+       "nome": "Linhas por polegada",
+       "tipo": "faixa",
+       "min": 15,
+       "max": 75,
+       "un": "lpi",
+       "dica": "Números menores deixam os pontos maiores.",
+       "v": 45
+      },
+      {
+       "k": "ang",
+       "nome": "Ângulo",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 90,
+       "un": "°",
+       "v": 45
+      },
+      {
+       "k": "vao",
+       "nome": "Fechar vãos no traço",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 12,
+       "un": "px",
+       "dica": "Não deixa a cor escapar por falhas pequenas.",
+       "v": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "linhas",
+   "nome": "Linhas de ação",
+   "tecla": "N",
+   "sobre": "Arraste dentro de um quadro.",
+   "tipos": [
+    {
+     "id": "foco",
+     "nome": "Foco",
+     "sobre": "Arraste do centro para fora: as linhas apontam para ele.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "qtd",
+       "nome": "Quantidade",
+       "tipo": "faixa",
+       "min": 20,
+       "max": 300,
+       "un": "",
+       "v": 130
+      },
+      {
+       "k": "tam",
+       "nome": "Espessura",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 30,
+       "un": "px",
+       "v": 8
+      },
+      {
+       "k": "var",
+       "nome": "Irregular",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 100,
+       "un": "%",
+       "v": 55
+      }
+     ]
+    },
+    {
+     "id": "veloc",
+     "nome": "Velocidade",
+     "sobre": "Arraste na direção do movimento.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "qtd",
+       "nome": "Quantidade",
+       "tipo": "faixa",
+       "min": 20,
+       "max": 300,
+       "un": "",
+       "v": 130
+      },
+      {
+       "k": "tam",
+       "nome": "Espessura",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 30,
+       "un": "px",
+       "v": 8
+      },
+      {
+       "k": "var",
+       "nome": "Irregular",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 100,
+       "un": "%",
+       "v": 55
+      }
+     ]
+    },
+    {
+     "id": "explosao",
+     "nome": "Explosão",
+     "sobre": "Foco com o fundo preto.",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": [
+      {
+       "k": "qtd",
+       "nome": "Quantidade",
+       "tipo": "faixa",
+       "min": 20,
+       "max": 300,
+       "un": "",
+       "v": 130
+      },
+      {
+       "k": "tam",
+       "nome": "Espessura",
+       "tipo": "faixa",
+       "min": 1,
+       "max": 30,
+       "un": "px",
+       "v": 8
+      },
+      {
+       "k": "var",
+       "nome": "Irregular",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 100,
+       "un": "%",
+       "v": 55
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "objeto",
+   "nome": "Mover",
+   "tecla": "V",
+   "sobre": "Clique em um balão, quadro ou régua para mover e ajustar.",
+   "tipos": [
+    {
+     "id": "obj",
+     "nome": "Balões, quadros e réguas",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": []
+    },
+    {
+     "id": "camada",
+     "nome": "Desenho da camada",
+     "sobre": "Arrasta o desenho ou o pedaço selecionado.",
+     "motor": "KritaTransform/KisToolMove",
+     "ajustes": []
+    },
+    {
+     "id": "transf",
+     "nome": "Aumentar e girar",
+     "sobre": "Puxe os cantos para o tamanho e a bolinha para girar.",
+     "motor": "KisToolTransform",
+     "ajustes": []
+    }
+   ]
+  },
+  {
+   "id": "selecao",
+   "nome": "Seleção",
+   "tecla": "S",
+   "sobre": "Escolhe só um pedaço para pintar, mover ou apagar.",
+   "tipos": [
+    {
+     "id": "ret",
+     "nome": "Retângulo",
+     "motor": "KisToolSelectRectangular",
+     "ajustes": []
+    },
+    {
+     "id": "elipse",
+     "nome": "Elipse",
+     "motor": "KisToolSelectElliptical",
+     "ajustes": []
+    },
+    {
+     "id": "laco",
+     "nome": "Laço à mão livre",
+     "motor": "KisToolSelectOutline",
+     "ajustes": []
+    },
+    {
+     "id": "varinha",
+     "nome": "Varinha mágica",
+     "sobre": "Seleciona a área da mesma cor.",
+     "motor": "KisToolSelectContiguous",
+     "ajustes": [
+      {
+       "k": "tol",
+       "nome": "Tolerância",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 100,
+       "un": "",
+       "dica": "Quanto maior, mais cores parecidas entram.",
+       "v": 25
+      },
+      {
+       "k": "vao",
+       "nome": "Fechar vãos no traço",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 12,
+       "un": "px",
+       "dica": "Não deixa a cor escapar por falhas pequenas.",
+       "v": 3
+      },
+      {
+       "k": "exp",
+       "nome": "Entrar embaixo do traço",
+       "tipo": "faixa",
+       "min": 0,
+       "max": 6,
+       "un": "px",
+       "v": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mao",
+   "nome": "Navegar",
+   "tecla": "H",
+   "sobre": "Atalho: segure Espaço e arraste. A roda do mouse aproxima.",
+   "tipos": [
+    {
+     "id": "mover",
+     "nome": "Mover a página",
+     "motor": "PanTool",
+     "ajustes": []
+    },
+    {
+     "id": "girar",
+     "nome": "Girar a página",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": []
+    },
+    {
+     "id": "zoom",
+     "nome": "Aproximar",
+     "motor": "Atrito/Ferramenta",
+     "ajustes": []
+    }
+   ]
+  }
+ ],
+ "abas": [
+  {
+   "id": "ilustracao",
+   "nome": "Ilustração",
+   "icone": "ilustracao",
+   "sobre": "Traço e cor",
+   "inicial": "caneta",
+   "grupos": [
+    {
+     "nome": "Desenhar",
+     "itens": [
+      "caneta",
+      "lapis",
+      "pincel",
+      "aerografo",
+      "borracha",
+      "misturar"
+     ]
+    },
+    {
+     "nome": "Colorir",
+     "itens": [
+      "balde",
+      "degrade",
+      "contagotas"
+     ]
+    },
+    {
+     "nome": "Construir",
+     "itens": [
+      "regua",
+      "forma",
+      "texto"
+     ]
+    },
+    {
+     "nome": "Ajustar",
+     "itens": [
+      "objeto",
+      "selecao",
+      "mao"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quadrinhos",
+   "nome": "Quadrinhos",
+   "icone": "requadro",
+   "sobre": "Páginas, balões e retículas",
+   "inicial": "requadro",
+   "grupos": [
+    {
+     "nome": "Página",
+     "itens": [
+      "requadro",
+      "balao",
+      "texto",
+      "regua"
+     ]
+    },
+    {
+     "nome": "Arte-final",
+     "itens": [
+      "lapis",
+      "caneta",
+      "pincel",
+      "borracha"
+     ]
+    },
+    {
+     "nome": "Efeitos",
+     "itens": [
+      "reticula",
+      "linhas",
+      "balde",
+      "contagotas"
+     ]
+    },
+    {
+     "nome": "Ajustar",
+     "itens": [
+      "objeto",
+      "selecao",
+      "forma",
+      "mao"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pintura",
+   "nome": "Pintura",
+   "icone": "pintura",
+   "sobre": "Tinta, água e mistura",
+   "inicial": "oleo",
+   "grupos": [
+    {
+     "nome": "Tintas",
+     "itens": [
+      "oleo",
+      "aquarela",
+      "pincel",
+      "aerografo"
+     ]
+    },
+    {
+     "nome": "Trabalhar",
+     "itens": [
+      "misturar",
+      "borracha",
+      "lapis"
+     ]
+    },
+    {
+     "nome": "Cor",
+     "itens": [
+      "contagotas",
+      "balde",
+      "degrade"
+     ]
+    },
+    {
+     "nome": "Ajustar",
+     "itens": [
+      "objeto",
+      "selecao",
+      "regua",
+      "mao"
+     ]
+    }
+   ]
+  }
+ ],
+ "tamanhos": {
+  "ilustracao": [
+   {
+    "nome": "A4",
+    "w": 210,
+    "h": 297,
+    "un": "mm"
+   },
+   {
+    "nome": "A3",
+    "w": 297,
+    "h": 420,
+    "un": "mm"
+   },
+   {
+    "nome": "Post vertical",
+    "w": 1080,
+    "h": 1350,
+    "un": "px"
+   },
+   {
+    "nome": "Quadrado",
+    "w": 1080,
+    "h": 1080,
+    "un": "px"
+   },
+   {
+    "nome": "Tela cheia",
+    "w": 1920,
+    "h": 1080,
+    "un": "px"
+   }
+  ],
+  "quadrinhos": [
+   {
+    "nome": "Gibi americano",
+    "w": 168,
+    "h": 260,
+    "un": "mm"
+   },
+   {
+    "nome": "Formatinho",
+    "w": 135,
+    "h": 190,
+    "un": "mm"
+   },
+   {
+    "nome": "Mangá B5",
+    "w": 182,
+    "h": 257,
+    "un": "mm"
+   },
+   {
+    "nome": "Álbum europeu",
+    "w": 216,
+    "h": 286,
+    "un": "mm"
+   },
+   {
+    "nome": "Webtoon",
+    "w": 800,
+    "h": 1280,
+    "un": "px"
+   },
+   {
+    "nome": "Tira",
+    "w": 297,
+    "h": 90,
+    "un": "mm"
+   }
+  ],
+  "pintura": [
+   {
+    "nome": "Tela 30 × 40",
+    "w": 300,
+    "h": 400,
+    "un": "mm"
+   },
+   {
+    "nome": "Paisagem 40 × 30",
+    "w": 400,
+    "h": 300,
+    "un": "mm"
+   },
+   {
+    "nome": "A4",
+    "w": 210,
+    "h": 297,
+    "un": "mm"
+   },
+   {
+    "nome": "Quadrada 30 × 30",
+    "w": 300,
+    "h": 300,
+    "un": "mm"
+   },
+   {
+    "nome": "Panorâmica",
+    "w": 1920,
+    "h": 820,
+    "un": "px"
+   }
+  ]
+ },
+ "modelos": [
+  [
+   {
+    "altura": 1,
+    "larguras": [
+     1
+    ]
+   }
+  ],
+  [
+   {
+    "altura": 1,
+    "larguras": [
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1
+    ]
+   }
+  ],
+  [
+   {
+    "altura": 1,
+    "larguras": [
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1
+    ]
+   }
+  ],
+  [
+   {
+    "altura": 1,
+    "larguras": [
+     1,
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1,
+     1
+    ]
+   }
+  ],
+  [
+   {
+    "altura": 1.2,
+    "larguras": [
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1,
+     1
+    ]
+   }
+  ],
+  [
+   {
+    "altura": 1,
+    "larguras": [
+     1,
+     1
+    ]
+   },
+   {
+    "altura": 1.3,
+    "larguras": [
+     1
+    ]
+   }
+  ],
+  [
+   {
+    "altura": 1,
+    "larguras": [
+     1.5,
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1,
+     1.5
+    ]
+   }
+  ],
+  [
+   {
+    "altura": 1,
+    "larguras": [
+     1,
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1,
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1,
+     1
+    ]
+   }
+  ],
+  [
+   {
+    "altura": 1,
+    "larguras": [
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "altura": 1.2,
+    "larguras": [
+     1
+    ]
+   }
+  ],
+  [
+   {
+    "altura": 1,
+    "larguras": [
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1,
+     1,
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1,
+     1,
+     1
+    ]
+   }
+  ],
+  [
+   {
+    "altura": 1,
+    "larguras": [
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1
+    ]
+   }
+  ],
+  [
+   {
+    "altura": 1,
+    "larguras": [
+     1.4,
+     1
+    ]
+   },
+   {
+    "altura": 1.4,
+    "larguras": [
+     1
+    ]
+   },
+   {
+    "altura": 1,
+    "larguras": [
+     1,
+     1,
+     1
+    ]
+   }
+  ]
+ ],
+ "misturas": [
+  {
+   "id": "normal",
+   "nome": "Normal"
+  },
+  {
+   "id": "multiply",
+   "nome": "Multiplicar"
+  },
+  {
+   "id": "screen",
+   "nome": "Clarear"
+  },
+  {
+   "id": "overlay",
+   "nome": "Sobrepor"
+  },
+  {
+   "id": "darken",
+   "nome": "Mais escuro"
+  },
+  {
+   "id": "lighten",
+   "nome": "Mais claro"
+  },
+  {
+   "id": "dodge",
+   "nome": "Luz forte"
+  },
+  {
+   "id": "soft_light",
+   "nome": "Luz suave"
+  },
+  {
+   "id": "color",
+   "nome": "Cor"
+  },
+  {
+   "id": "add",
+   "nome": "Somar"
+  }
+ ],
+ "paleta": [
+  "#111111",
+  "#ffffff",
+  "#7a7a7a",
+  "#c9c9c9",
+  "#8b1e1e",
+  "#d8392b",
+  "#f07d2e",
+  "#f6c343",
+  "#fff1c9",
+  "#2d5d34",
+  "#57a35a",
+  "#a9d08a",
+  "#173a6b",
+  "#2f78c4",
+  "#8cc7ea",
+  "#4a2a6b",
+  "#9a5bb5",
+  "#e7a5c4",
+  "#5a3320",
+  "#a9653a",
+  "#e0a878",
+  "#f4d3b5"
+ ],
+ "cinzas": [
+  "#111111",
+  "#333333",
+  "#555555",
+  "#777777",
+  "#999999",
+  "#bbbbbb",
+  "#dddddd",
+  "#ffffff"
+ ],
+ "busca": {
+  "requadro": "painel panel frame border quadro divisao",
+  "balao": "fala speech bubble",
+  "reticula": "tom tone screentone textura meio-tom",
+  "linhas": "foco velocidade speed focus action lines efeito",
+  "objeto": "mover selecionar objeto transformar",
+  "balde": "preencher encher fill pote de tinta",
+  "misturar": "esfumar borrar blend smudge dedo",
+  "regua": "perspectiva simetria ponto de fuga ruler assistente",
+  "contagotas": "cor eyedropper",
+  "aerografo": "spray airbrush",
+  "degrade": "gradiente gradient",
+  "mao": "zoom girar navegar",
+  "selecao": "laco varinha lasso"
+ },
+ "icones": {
+  "caneta": "<g transform=\"rotate(45 12 12)\"><path class=\"f i\" d=\"M9 1.5h6v5H9z\"/><path class=\"f i\" d=\"M9 6.500h6l2 6.500-5 9.500-5-9.500z\"/><path class=\"i n\" d=\"M12 22v-8\"/><circle class=\"k\" cx=\"12\" cy=\"13\" r=\"1.700\"/></g>",
+  "lapis": "<g transform=\"rotate(45 12 12)\"><path class=\"k\" d=\"M8.500 1h7v3.500h-7z\"/><path class=\"f i\" d=\"M8.500 4.500h7V16h-7z\"/><path class=\"i n\" d=\"M12 5v10\"/><path class=\"f i\" d=\"M8.500 16h7L12 23z\"/><path class=\"k\" d=\"M10.600 20h2.800L12 23z\"/></g>",
+  "pincel": "<g transform=\"rotate(45 12 12)\"><path class=\"f i\" d=\"M10.300 0h3.400l.8 10h-5z\"/><path class=\"k\" d=\"M8.500 10h7v3h-7z\"/><path class=\"f i\" d=\"M8.500 13h7c1.600 4-1.500 5-3.500 10-2-5-5.100-6-3.500-10z\"/><path class=\"k\" d=\"M10 18c1 1.200 1.300 2.400 2 5 .700-2.600 1-3.800 2-5z\"/></g>",
+  "oleo": "<g transform=\"rotate(45 12 12)\"><path class=\"f i\" d=\"M10.500 0h3v9h-3z\"/><path class=\"k\" d=\"M7.500 9h9v3.500h-9z\"/><path class=\"f i\" d=\"M7.500 12.500h9V22h-9z\"/><path class=\"i n\" d=\"M10 14v7M12 14v7.500M14 14v7\"/></g>",
+  "aquarela": "<path class=\"f i\" d=\"M12 2c4 5.200 6.500 8.300 6.500 12A6.500 6.500 0 0 1 12 20.500 6.500 6.500 0 0 1 5.500 14C5.500 10.300 8 7.200 12 2z\"/><path class=\"k\" d=\"M6.500 14.500c2-1.500 3.700 1.300 5.700.200s3.300-1.700 5.300-.2A5.600 5.600 0 0 1 12 19.800a5.600 5.600 0 0 1-5.500-5.300z\"/>",
+  "aerografo": "<path class=\"f i\" d=\"M4 10h9v12H4z\"/><path class=\"f i\" d=\"M5.500 6h6l1.500 4H4z\"/><path class=\"k\" d=\"M7 2.500h3.500V6H7z\"/><path class=\"k\" d=\"M4 14h9v4H4z\"/><path class=\"k\" d=\"M15 3h2v2h-2zM18.500 1h2v2h-2zM18.500 5h2v2h-2zM22 3h1.500v2H22zM15 7h2v2h-2zM21.500 8h2v2h-2z\"/>",
+  "borracha": "<path class=\"f i\" d=\"M2.500 15 12.500 4.500l8 7L12 21H7.500z\"/><path class=\"k\" d=\"M2.500 15 7 10.200l8 7.300L12 21H7.500z\"/><path class=\"i n\" d=\"M12 21h10\"/>",
+  "misturar": "<circle class=\"f i\" cx=\"8.500\" cy=\"12\" r=\"6.500\"/><circle class=\"f i\" cx=\"15.500\" cy=\"12\" r=\"6.500\"/><path class=\"k\" d=\"M12 6.500a6.500 6.500 0 0 1 0 11 6.500 6.500 0 0 1 0-11z\"/>",
+  "balde": "<path class=\"f i\" d=\"m3 11.500 8-8 8.500 8.500-8 8z\"/><path class=\"k\" d=\"M4.500 12h14l-7 7z\"/><path class=\"i n\" d=\"M8 1.500v8\"/><path class=\"k\" d=\"M21 14c1.500 2.500 2 3.500 2 4.700a2 2 0 0 1-4 0c0-1.200.5-2.200 2-4.700z\"/>",
+  "degrade": "<path class=\"f i\" d=\"M3 5h18v14H3z\"/><path class=\"k\" d=\"M4 6h5v12H4zM10 6h2.500v12H10zM14 6h1.500v12H14zM17 6h.8v12H17z\"/>",
+  "contagotas": "<g transform=\"rotate(45 12 12)\"><path class=\"k\" d=\"M9 0h6v7H9z\"/><path class=\"k\" d=\"M7 7h10v3H7z\"/><path class=\"f i\" d=\"M9.500 10h5v8L12 21l-2.500-3z\"/><path class=\"k\" d=\"M10 15h4v2.600L12 20l-2-2.400z\"/></g>",
+  "forma": "<path class=\"f i\" d=\"M3 3h12v12H3z\"/><circle class=\"f i\" cx=\"15.500\" cy=\"15.500\" r=\"6\"/>",
+  "regua": "<g transform=\"rotate(-45 12 12)\"><path class=\"f i\" d=\"M-1 7.500h26v9H-1z\"/><path class=\"i n\" d=\"M3 7.500v5M7 7.500v3M11 7.500v5M15 7.500v3M19 7.500v5\"/></g>",
+  "texto": "<path class=\"k\" d=\"M3 3h18v6h-2.500L17.500 6H14v12.500l2.500.500v2h-9v-2l2.500-.5V6H6.500l-1 3H3z\"/>",
+  "requadro": "<path class=\"f i\" d=\"M3 3h9.500L10 11.500H3z\"/><path class=\"f i\" d=\"M15.500 3H21v8.500h-8z\"/><path class=\"f i\" d=\"M3 14.500h18V21H3z\"/>",
+  "balao": "<path class=\"f i\" d=\"M12 3c5.500 0 9.500 3 9.500 7s-4 7-9.500 7c-.6 0-1.200 0-1.800-.1L6 21.500l.8-5.400C4 14.900 2.500 12.600 2.500 10c0-4 4-7 9.500-7z\"/><path class=\"i n\" d=\"M7.500 8.500h9M8.500 12h7\"/>",
+  "reticula": "<path class=\"f i\" d=\"M2.500 2.500h19v19h-19z\"/><g class=\"k\"><circle cx=\"6.500\" cy=\"6.500\" r=\"2.300\"/><circle cx=\"12\" cy=\"6.500\" r=\"1.900\"/><circle cx=\"17.500\" cy=\"6.500\" r=\"1.200\"/><circle cx=\"6.500\" cy=\"12\" r=\"1.900\"/><circle cx=\"12\" cy=\"12\" r=\"1.400\"/><circle cx=\"17.500\" cy=\"12\" r=\".9\"/><circle cx=\"6.500\" cy=\"17.500\" r=\"1.200\"/><circle cx=\"12\" cy=\"17.500\" r=\".9\"/><circle cx=\"17.500\" cy=\"17.500\" r=\".6\"/></g>",
+  "linhas": "<g class=\"k\"><path d=\"M12 8 10.800 1h2.400zM12 16l-1.200 7h2.400zM8 12l-7-1.200v2.400zM16 12l7-1.200v2.400zM9.200 9.200 3.500 4.900l1.400-1.400zM14.800 9.200l4.300-5.700 1.400 1.400zM9.200 14.800l-4.300 5.700-1.400-1.400zM14.800 14.800l5.700 4.300-1.400 1.400z\"/></g>",
+  "objeto": "<path class=\"f i\" d=\"M5 2.500v16l4.200-3.800 2.700 6.300 3-1.300-2.700-6.200H18z\"/>",
+  "selecao": "<path class=\"i n\" d=\"M3.500 7V3.500H7M10.500 3.500h3M17 3.500h3.500V7M20.500 10.500v3M20.500 17v3.500H17M13.500 20.500h-3M7 20.500H3.500V17M3.500 13.500v-3\"/>",
+  "mao": "<path class=\"f i\" d=\"M7 12.500V5.200a1.500 1.500 0 0 1 3 0V11l.2-7a1.500 1.500 0 0 1 3 0v7l.4-5.800a1.500 1.500 0 0 1 3 .1V12l.5-3.700a1.450 1.450 0 0 1 2.900.3L19.500 16c-.3 4-2.500 6.200-6.500 6.200-3.200 0-4.700-1.200-6.200-3.900L3.600 13a1.500 1.500 0 0 1 2.500-1.500z\"/>",
+  "desfazer": "<path class=\"k\" d=\"M9 2v5h5.500c4 0 7 2.700 7 6.500S18.500 20 14.500 20H6v-3h8.500c2.300 0 4-1.400 4-3.500S16.800 10 14.500 10H9v5L2 8.500z\"/>",
+  "refazer": "<path class=\"k\" d=\"M15 2v5H9.500c-4 0-7 2.700-7 6.500S5.500 20 9.500 20H18v-3H9.500c-2.300 0-4-1.400-4-3.500S7.200 10 9.500 10H15v5l7-6.500z\"/>",
+  "novo": "<path class=\"f i\" d=\"M4 2.500h10l6 6v13H4z\"/><path class=\"i n\" d=\"M14 2.500v6h6\"/><path class=\"k\" d=\"M11 11h2v2.500h2.500v2H13V18h-2v-2.500H8.500v-2H11z\"/>",
+  "abrir": "<path class=\"f i\" d=\"M2.500 4.500h7l2 2.500h8v3h-17z\"/><path class=\"f i\" d=\"M2.500 10h19.500l-2.500 10h-17z\"/>",
+  "salvar": "<path class=\"f i\" d=\"M3 3h15l3 3v15H3z\"/><path class=\"k\" d=\"M7 3h9v6H7z\"/><path class=\"f i\" d=\"M6.500 13h11v8h-11z\"/>",
+  "exportar": "<path class=\"f i\" d=\"M4 10h16v11H4z\"/><path class=\"k\" d=\"M12 1l5 6h-3.300v8h-3.400V7H7z\"/>",
+  "espelhar": "<path class=\"f i\" d=\"M9 5v14H2z\"/><path class=\"k\" d=\"M15 5v14h7z\"/><path class=\"i n\" d=\"M12 2v3M12 8v3M12 14v3M12 20v2.500\"/>",
+  "ima": "<path class=\"f i\" d=\"M4 3h5v9a3 3 0 0 0 6 0V3h5v9a8 8 0 0 1-16 0z\"/><path class=\"k\" d=\"M4 3h5v4H4zM15 3h5v4h-5z\"/>",
+  "buscar": "<circle class=\"f i\" cx=\"10\" cy=\"10\" r=\"6.500\"/><path class=\"i g\" d=\"m15 15 6.500 6.500\"/>",
+  "ajustar": "<path class=\"i n\" d=\"M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5\"/><path class=\"f i\" d=\"M8 8h8v8H8z\"/>",
+  "inicio": "<path class=\"f i\" d=\"M4 11v10h16V11\"/><path class=\"k\" d=\"M12 2 1.500 11.500l1.800 2L12 5.700l8.700 7.800 1.800-2z\"/><path class=\"k\" d=\"M10 14h4v7h-4z\"/>",
+  "olho": "<path class=\"f i\" d=\"M1.500 12C4 7.500 7.700 5.500 12 5.500s8 2 10.500 6.500c-2.500 4.500-6.200 6.500-10.500 6.500S4 16.500 1.500 12z\"/><circle class=\"k\" cx=\"12\" cy=\"12\" r=\"3.600\"/>",
+  "olhofechado": "<path class=\"i n\" d=\"M2 10c2.500 4 6 5.800 10 5.800S19.500 14 22 10M12 16v4M6.500 14.500 4.500 18M17.500 14.500l2 3.500\"/>",
+  "cadeado": "<path class=\"i n\" d=\"M7.500 11V7.500a4.500 4.500 0 0 1 9 0V11\"/><path class=\"k\" d=\"M4.500 11h15v10.500h-15z\"/>",
+  "duplicar": "<path class=\"f i\" d=\"M3 3h12v12H3z\"/><path class=\"f i\" d=\"M9 9h12v12H9z\"/>",
+  "mesclar": "<path class=\"f i\" d=\"M4 2.500h16v5H4z\"/><path class=\"k\" d=\"M10.700 8.500h2.600V13H17l-5 5-5-5h3.700z\"/><path class=\"k\" d=\"M4 19h16v3H4z\"/>",
+  "lixeira": "<path class=\"k\" d=\"M3 4.500h6V2h6v2.500h6V7H3z\"/><path class=\"f i\" d=\"M5 8h14l-1.200 14H6.200z\"/><path class=\"i n\" d=\"M9.500 11.500v7M14.500 11.500v7\"/>",
+  "recortar": "<path class=\"f i\" d=\"M9 14h12v7H9z\"/><path class=\"i n\" d=\"M9 4.500h12\"/><path class=\"k\" d=\"M3 3h2.400v11H7v2.400H3z\"/><path class=\"f i\" d=\"M9 3h12v6H9z\"/>",
+  "alfa": "<path class=\"f i\" d=\"M3 3h18v18H3z\"/><path class=\"k\" d=\"M4 4h5.300v5.300H4zM14.700 4H20v5.300h-5.300zM9.300 9.300h5.400v5.400H9.300zM4 14.700h5.300V20H4zM14.700 14.700H20V20h-5.300z\"/>",
+  "paginas": "<path class=\"f i\" d=\"M12 5.500C9.500 3.500 6 3 2.500 3.500v15c3.500-.500 7 0 9.500 2 2.500-2 6-2.500 9.500-2v-15C18 3 14.500 3.500 12 5.500z\"/><path class=\"i n\" d=\"M12 5.500v15\"/>",
+  "ilustracao": "<path class=\"f i\" d=\"M2.500 3.500h19v17h-19z\"/><circle class=\"k\" cx=\"8\" cy=\"9\" r=\"2.300\"/><path class=\"k\" d=\"m3 19.500 6-6 3.500 3.500 4.500-6 4 5v3.500z\"/>",
+  "pintura": "<path class=\"f i\" d=\"M12 3c5.500 0 10 3.500 10 8.500 0 3-2.200 4.500-4.700 4.500h-2c-1.500 0-2 1.200-1.300 2.500.8 1.500 0 3-2 3C6.500 21.500 2 17.500 2 12.300S6.500 3 12 3z\"/><circle class=\"k\" cx=\"7\" cy=\"11\" r=\"1.700\"/><circle class=\"k\" cx=\"10.500\" cy=\"7\" r=\"1.700\"/><circle class=\"k\" cx=\"15.500\" cy=\"7.500\" r=\"1.700\"/><circle class=\"k\" cx=\"18.300\" cy=\"11.500\" r=\"1.500\"/>",
+  "mais": "<path class=\"k\" d=\"M10.500 4h3v6.500H20v3h-6.500V20h-3v-6.500H4v-3h6.500z\"/>",
+  "todas": "<path class=\"k\" d=\"M3 3h5v5H3zM9.500 3h5v5h-5zM16 3h5v5h-5zM3 9.500h5v5H3zM9.500 9.500h5v5h-5zM16 9.500h5v5h-5zM3 16h5v5H3zM9.500 16h5v5h-5zM16 16h5v5h-5z\"/>",
+  "roteiro": "<path class=\"f i\" d=\"M4 2.500h16v19H4z\"/><path class=\"i n\" d=\"M7.500 7h5M9 11h7.500M9 14.500h7.500M7.500 18h5\"/>",
+  "fechar": "<path class=\"i g\" d=\"m5 5 14 14M19 5 5 19\"/>"
+ }
+}

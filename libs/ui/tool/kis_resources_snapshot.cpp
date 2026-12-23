@@ -371,6 +371,11 @@ qreal KisResourcesSnapshot::opacity() const
     return m_d->opacity;
 }
 
+void KisResourcesSnapshot::setCompositeOpId(const QString &id) // Atrito Illustra
+{
+    m_d->compositeOpId = id;
+}
+
 QString KisResourcesSnapshot::compositeOpId() const
 {
     return m_d->compositeOpId;

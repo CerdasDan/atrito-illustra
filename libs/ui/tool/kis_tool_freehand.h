@@ -107,6 +107,7 @@ private Q_SLOTS:
 protected:
     friend class KisViewManager;
     friend class KisView;
+    friend class AtritoMotor; // Atrito Illustra: o estabilizador e as réguas são ajustados pela nossa interface
     KisSmoothingOptionsSP smoothingOptions() const;
     bool m_assistant {false};
     double m_magnetism {1.0};

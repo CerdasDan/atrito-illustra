@@ -28,10 +28,8 @@ private:
     void runNext();
     void shoot(const QString &name, QWidget *widget = nullptr);
     void note(const QString &line);
-    void clickButton(QWidget *parent, const QString &text);
 
     QPointer<KisMainWindow> m_mainWindow;
-    QPointer<QWidget> m_dialog;
     QString m_folder;
     QList<QPair<int, std::function<void()>>> m_steps;
 };

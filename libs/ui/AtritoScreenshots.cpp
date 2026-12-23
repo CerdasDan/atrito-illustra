@@ -6,10 +6,13 @@
 
 #include "AtritoScreenshots.h"
 
-#include "AtritoWorkspaceTabs.h"
 #include "KisMainWindow.h"
-#include "dialogs/AtritoNewDocumentDialog.h"
-#include "thememanager.h"
+#include "KisView.h"
+#include "atrito/AtritoEstado.h"
+#include "atrito/AtritoJanela.h"
+#include "atrito/AtritoMotor.h"
+#include "atrito/AtritoPagina.h"
+#include "kis_image.h"
 
 #include <KLocalizedString>
 #include <QAbstractButton>
@@ -39,56 +42,55 @@ AtritoScreenshots::AtritoScreenshots(KisMainWindow *mainWindow, const QString &f
     , m_folder(folder)
 {
     auto add = [this](int delayMs, std::function<void()> step) { m_steps.append({delayMs, step}); };
+    auto janela = [] { return AtritoJanela::instancia(); };
+    auto novo = [janela](const char *aba, int tamanho) {
+        const QString id = QLatin1String(aba);
+        const QJsonObject t = AtritoEstado::dados().value(QLatin1String("tamanhos")).toObject().value(id).toArray().at(tamanho).toObject();
+        if (janela()->motor()->novoArquivo(id, t)) {
+            janela()->fechaInicio();
+            AtritoEstado::instance()->setAba(id);
+        }
+    };
 
     add(20000, [this] {
         // a tela do servidor é pequena (1024 × 768); a janela fica num tamanho de monitor comum
         m_mainWindow->showNormal();
-        m_mainWindow->resize(1600, 900);
+        m_mainWindow->resize(1440, 860);
     });
-    add(2000, [this] {
+    add(2500, [this] {
         note(QStringLiteral("idiomas: %1").arg(KLocalizedString::languages().join(QLatin1Char(','))));
         note(QStringLiteral("fonte: %1").arg(QFontInfo(qApp->font()).family()));
         if (QWidget *modal = qApp->activeModalWidget()) shoot(QStringLiteral("00-janela-aberta"), modal);
         shoot(QStringLiteral("01-inicio"));
     });
-    add(1000, [this] {
-        AtritoNewDocumentDialog *dialog = new AtritoNewDocumentDialog(m_mainWindow);
-        dialog->setAttribute(Qt::WA_DeleteOnClose);
-        dialog->setWindowModality(Qt::NonModal);
-        dialog->show();
-        m_dialog = dialog;
+    add(1000, [novo] { novo("quadrinhos", 0); });
+    add(5000, [this, janela] {
+        // uma página montada com as nossas ferramentas
+        KisView *v = janela()->motor()->vista();
+        if (!v) return note(QStringLiteral("quadrinhos: a página não abriu"));
+        KisImageSP img = v->image();
+        AtritoPagina::aplicaModelo(v, 4, 7, 4, 10);
+        const QPointF m(img->width() / 2.0, img->height() * .25);
+        AtritoPagina::corta(v, m - QPointF(img->width() * .45, img->height() * .02), m + QPointF(img->width() * .45, img->height() * .02), 7, 4);
+        AtritoPagina::Balao b;
+        b.tipo = QStringLiteral("oval");
+        b.x = img->width() * .3; b.y = img->height() * .15; b.w = img->width() * .28; b.h = img->height() * .08;
+        b.corpo = img->width() * .03; b.borda = 8; b.rabicho = true; b.rx = b.w * .3; b.ry = b.h * .95;
+        b.texto = QStringLiteral("Você ouviu isso?");
+        AtritoPagina::poeBalao(v, b, QStringLiteral("Balão"));
+        note(QStringLiteral("quadros: %1, balões: %2").arg(AtritoPagina::quadros(img).size()).arg(AtritoPagina::baloes(img).size()));
     });
-    add(2000, [this] {
-        clickButton(m_dialog, QStringLiteral("Ilustração"));
-    });
-    add(1500, [this] { shoot(QStringLiteral("02-novo-documento-ilustracao"), m_dialog); });
-    add(500, [this] { clickButton(m_dialog, QStringLiteral("Quadrinhos")); });
-    add(1500, [this] { shoot(QStringLiteral("03-novo-documento-quadrinhos"), m_dialog); });
-    add(500, [this] { clickButton(m_dialog, QStringLiteral("Criar")); });
-    add(6000, [this] { shoot(QStringLiteral("04-documento")); });
-
-    int n = 5;
-    for (const QString &tab : AtritoWorkspaceTabs::workspaceNames()) {
-        const QString name = QStringLiteral("%1-aba-%2").arg(n++, 2, 10, QLatin1Char('0')).arg(tab);
-        add(500, [this, tab] { clickButton(m_mainWindow, tab); });
-        add(3000, [this, name] {
-            QStringList visible;
-            for (QDockWidget *dock : m_mainWindow->dockWidgets()) {
-                if (dock->isVisible()) visible << dock->objectName();
-            }
-            note(name + QStringLiteral(": ") + visible.join(QStringLiteral(", ")));
-            shoot(name);
-        });
-    }
-
-    add(500, [this] {
-        if (Digikam::ThemeManager *themes = m_mainWindow->findChild<Digikam::ThemeManager *>()) {
-            themes->setCurrentTheme(QStringLiteral("Atrito Grafite"));
-        } else {
-            note(QStringLiteral("tema: gerenciador não encontrado"));
-        }
-    });
-    add(4000, [this] { shoot(QStringLiteral("08-grafite")); });
+    add(4000, [this] { shoot(QStringLiteral("02-quadrinhos")); });
+    add(500, [] { AtritoEstado::instance()->escolhe(QStringLiteral("caneta"), QStringLiteral("gpen")); });
+    add(2500, [this] { shoot(QStringLiteral("03-caneta")); });
+    add(500, [novo] { novo("ilustracao", 0); });
+    add(6000, [this] { shoot(QStringLiteral("04-ilustracao")); });
+    add(500, [janela] { janela()->roda(QStringLiteral("buscar")); });
+    add(1500, [this, janela] { shoot(QStringLiteral("05-busca")); janela()->fechaFolha(); });
+    add(500, [novo] { novo("pintura", 1); });
+    add(6000, [this] { shoot(QStringLiteral("06-pintura")); });
+    add(500, [janela] { janela()->roda(QStringLiteral("tgrafite")); });
+    add(4000, [this] { shoot(QStringLiteral("07-grafite")); });
     add(500, [this] {
         QFile done(m_folder + QStringLiteral("/pronto.txt"));
         if (done.open(QIODevice::WriteOnly)) done.write("ok\n");
@@ -126,19 +128,4 @@ void AtritoScreenshots::note(const QString &line)
     if (file.open(QIODevice::Append | QIODevice::Text)) {
         QTextStream(&file) << line << '\n';
     }
-}
-
-void AtritoScreenshots::clickButton(QWidget *parent, const QString &text)
-{
-    if (!parent) {
-        note(QStringLiteral("clique em %1: janela fechada").arg(text));
-        return;
-    }
-    for (QAbstractButton *button : parent->findChildren<QAbstractButton *>()) {
-        if (QString(button->text()).remove(QLatin1Char('&')) == text && button->isVisible()) {
-            button->click();
-            return;
-        }
-    }
-    note(QStringLiteral("clique em %1: botão não encontrado").arg(text));
 }

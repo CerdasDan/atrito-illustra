@@ -7,6 +7,7 @@
  */
 
 #include "KisPopupWidgetAction.h"
+#include "atrito/AtritoJanela.h" // Atrito Illustra
 
 #include <QCursor>
 #include <QMenu>
@@ -51,6 +52,12 @@ KisPopupWidgetAction::~KisPopupWidgetAction()
 
 void KisPopupWidgetAction::end(QEvent *event)
 {
+    // Atrito Illustra: o botão direito abre o nosso menu, no lugar da roda do Krita
+    if (AtritoJanela *janela = AtritoJanela::instancia()) {
+        const QPoint onde = QCursor::pos();
+        QTimer::singleShot(0, janela, [janela, onde] { janela->abreRapido(onde); });
+        return;
+    }
     if (QMenu *popupMenu = inputManager()->toolProxy()->popupActionsMenu()) { // Handle popup menus...
         QEvent::Type requestingEventType = event ? event->type() : QEvent::None;
         std::optional<QPointF> basePopupPos = KoPointerEvent::fetchGlobalPositionFromPointerEvent(event);

@@ -15,6 +15,7 @@
 
 
 #include "KisViewManager.h"
+#include "atrito/AtritoJanela.h" // Atrito Illustra
 #include <QPrinter>
 
 #include <QAction>
@@ -1215,6 +1216,11 @@ void KisViewManager::notifyWorkspaceLoaded()
 
 void KisViewManager::switchCanvasOnly(bool toggled)
 {
+    // Atrito Illustra: "só a página" esconde os nossos painéis
+    if (AtritoJanela *janela = AtritoJanela::instancia()) {
+        janela->setSoTela(toggled);
+        return;
+    }
     if (toggled == d->inCanvasOnlyMode) {
         updateCanvasOnlyActionState();
         return;

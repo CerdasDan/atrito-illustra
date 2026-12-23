@@ -6,6 +6,8 @@
  */
 
 #include "KisView.h"
+#include "atrito/AtritoJanela.h" // Atrito Illustra
+#include <QRegularExpression>
 
 #include "KisView_p.h"
 
@@ -314,6 +316,12 @@ void KisView::setShowFloatingMessage(bool show)
 void KisView::showFloatingMessage(const QString &message, const QIcon& icon, int timeout, KisFloatingMessage::Priority priority, int alignment)
 {
     if (!d->viewManager) return;
+
+    // Atrito Illustra: os avisos do motor aparecem no nosso jeito. Os de zoom e tamanho já estão na tela
+    if (AtritoJanela *janela = AtritoJanela::instancia()) {
+        if (d->isCurrent && priority != KisFloatingMessage::Low) janela->avisa(QString(message).remove(QRegularExpression(QStringLiteral("<[^>]*>"))));
+        return;
+    }
 
     if(d->isCurrent && d->showFloatingMessage && d->viewManager->qtMainWindow()) {
         if (d->savedFloatingMessage) {
@@ -1166,7 +1174,9 @@ bool KisView::queryClose()
         if (name.isEmpty())
             name = i18n("Untitled");
 
-        int res = QMessageBox::warning(this,
+        // Atrito Illustra: a pergunta diz o nome da página e o que cada botão faz
+        AtritoJanela *atrito = AtritoJanela::instancia();
+        int res = atrito ? atrito->perguntaSalvar(document()) : QMessageBox::warning(this,
                                        i18nc("@title:window", "Krita"),
                                        i18n("<p>The document <b>'%1'</b> has been modified.</p><p>Do you want to save it?</p>", name),
                                        QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, QMessageBox::Yes);

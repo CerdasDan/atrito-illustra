@@ -449,9 +449,15 @@ set(kritaui_LIB_SRCS
     KisImportExportAdditionalChecks.cpp
 
     thememanager.cpp
-    AtritoWorkspaceTabs.cpp # Atrito Illustra
+    atrito/AtritoEstado.cpp # Atrito Illustra
+    atrito/AtritoPecas.cpp # Atrito Illustra
+    atrito/AtritoMotor.cpp # Atrito Illustra
+    atrito/AtritoPagina.cpp # Atrito Illustra
+    atrito/AtritoSimetria.cpp # Atrito Illustra
+    atrito/AtritoPaineis.cpp # Atrito Illustra
+    atrito/AtritoFiltros.cpp # Atrito Illustra
+    atrito/AtritoJanela.cpp # Atrito Illustra
     AtritoScreenshots.cpp # Atrito Illustra
-    AtritoDocumentTabs.cpp # Atrito Illustra
 
     kis_mainwindow_observer.cpp
     KisViewManager.cpp

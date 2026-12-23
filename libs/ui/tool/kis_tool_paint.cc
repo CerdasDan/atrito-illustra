@@ -631,7 +631,9 @@ void KisToolPaint::requestUpdateOutline(const QPointF &outlineDocPoint, const Ko
         const auto shouldShowOutlineWhilePainting = [&]() {
             return !useSeparateEraserCursor ? cfg.showOutlineWhilePainting() : cfg.showEraserOutlineWhilePainting();
         };
-        if (isOutlineEnabled() && isOutlineVisible() &&
+        // Atrito Illustra: antes de a caneta entrar na página, o contorno do pincel não aparece no canto dela
+        const bool semCaneta = !event && outlineDocPoint.isNull();
+        if (!semCaneta && isOutlineEnabled() && isOutlineVisible() &&
                 (mode() == KisTool::GESTURE_MODE ||
                     (outlineStyleIsVisible() &&
                         (mode() == HOVER_MODE ||

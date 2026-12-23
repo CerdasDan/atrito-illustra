@@ -41,6 +41,10 @@ public:
     /// A pessoa pediu as opções completas do Krita (Avançado)
     bool wantsAdvanced() const { return m_wantsAdvanced; }
 
+public:
+    /// A aba que combina com o tamanho escolhido
+    QString aba() const { return m_aba; }
+
 private Q_SLOTS:
     void slotCategoryChanged(int id);
     void slotPresetChanged(int id);
@@ -80,6 +84,7 @@ private:
     QLabel *m_guidesNote {nullptr};
     QLabel *m_footer {nullptr};
     AtritoPagePreset m_base;
+    QString m_aba {QStringLiteral("ilustracao")};
 };
 
 #endif // ATRITONEWDOCUMENTDIALOG_H

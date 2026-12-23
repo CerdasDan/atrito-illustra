@@ -2100,7 +2100,9 @@ void KisConfig::setSliderLabels(bool enabled)
 
 QString KisConfig::currentInputProfile(bool defaultValue) const
 {
-    return (defaultValue ? QString() : m_cfg.readEntry("currentInputProfile", QString()));
+    // Atrito Illustra: os gestos na página seguem o Clip Studio (Alt pega a cor, Espaço move a página)
+    const QString padrao = QStringLiteral("Clip Studio Paint Compatible");
+    return (defaultValue ? padrao : m_cfg.readEntry("currentInputProfile", padrao));
 }
 
 void KisConfig::setCurrentInputProfile(const QString& name)
@@ -2795,7 +2797,8 @@ void KisConfig::setZoomHorizontal(bool value)
 
 bool KisConfig::selectionActionBar(bool defaultValue) const
 {
-    return defaultValue ? true : m_cfg.readEntry("selectionActionBar", true);
+    // Atrito Illustra: a barra só de ícones do Krita sai; a nossa, com os nomes, fica em cima da página
+    return defaultValue ? false : m_cfg.readEntry("selectionActionBar", false);
 }
 
 void KisConfig::setSelectionActionBar(bool value)

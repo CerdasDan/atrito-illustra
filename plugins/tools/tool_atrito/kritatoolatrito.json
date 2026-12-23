@@ -1,0 +1,9 @@
+{
+    "Id": "Atrito Tools",
+    "Type": "Service",
+    "X-KDE-Library": "kritatoolatrito",
+    "X-KDE-ServiceTypes": [
+        "Krita/Tool"
+    ],
+    "X-Krita-Version": "28"
+}

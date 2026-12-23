@@ -1,3 +1,4 @@
 Fontes do Atrito Illustra
-- Boldonse (títulos) e Aleo Regular (textos) usam a licença SIL Open Font License 1.1.
-- Estão aqui para a interface do app; não fazem parte da licença GPL do código.
+- Boldonse (títulos), Aleo Regular e Aleo Bold (textos), Comic Neue Bold e Bangers (letras dos balões)
+  usam a licença SIL Open Font License 1.1.
+- Estão aqui para a interface e os balões do app; não fazem parte da licença GPL do código.
