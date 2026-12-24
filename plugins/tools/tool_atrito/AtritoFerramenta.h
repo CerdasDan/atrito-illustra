@@ -65,10 +65,13 @@ private:
     void criaRegua(const QPointF &a, const QPointF &b);
     void guardaReguas(const QString &nome);
     bool apaga();
+    void terminaGesto(KoPointerEvent *e);
     /// Quadros prontos podem ser ajustados com a mão, em Mover e em Modelos de página
     bool mexeEmQuadros() const;
     bool pegaLado(const QPointF &p);
     void aplicaCalha();
+    /// Conta para a janela o que está escolhido em Mover, para os ajustes dele aparecerem
+    void contaEscolhido();
 
     Pega m_pega {Nada};
     QPointF m_a, m_b, m_mouse;
@@ -89,7 +92,7 @@ private:
     QPointer<QPlainTextEdit> m_edita;
     AtritoPagina::Balao m_editando;
     double m_giro {0};
-    bool m_ativa {false};
+    bool m_ativa {false}, m_contando {false};
     QString m_tipoAntes;
 };
 

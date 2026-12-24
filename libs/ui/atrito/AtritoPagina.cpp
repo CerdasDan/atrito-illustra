@@ -50,6 +50,8 @@ namespace AtritoPagina
 {
 
 static const QString NOME_QUADROS = QStringLiteral("atrito-quadros");
+// quando um quadro cobre outro, o que se vê é esta forma, e a de cima só guarda as medidas
+static const QString NOME_COBERTOS = QStringLiteral("atrito-cobertos");
 static const QString NOME_BALAO = QStringLiteral("atrito-balao-");
 static const QString CAMADA_QUADROS = QStringLiteral("Quadros");
 static const QString CAMADA_BALOES = QStringLiteral("Balões e texto");
@@ -150,6 +152,40 @@ private:
     QElapsedTimer m_hora;
 };
 
+static QPainterPath area(const QPolygonF &q)
+{
+    QPainterPath p;
+    p.addPolygon(q);
+    p.closeSubpath();
+    return p;
+}
+
+static bool algumCobre(const QList<QPolygonF> &l)
+{
+    for (int i = 0; i < l.size(); i++) for (int j = i + 1; j < l.size(); j++) {
+        if (!l[i].boundingRect().intersects(l[j].boundingRect())) continue;
+        const QRectF r = area(l[i]).intersected(area(l[j])).boundingRect();
+        if (r.width() > 1 && r.height() > 1) return true;
+    }
+    return false;
+}
+
+/// As bordas que aparecem: o quadro mais novo fica por cima e esconde a linha dos outros
+static QPainterPath bordasAVista(const QList<QPolygonF> &l, double borda)
+{
+    QPainterPathStroker s;
+    s.setWidth(borda);
+    s.setJoinStyle(Qt::MiterJoin);
+    s.setMiterLimit(10);
+    QPainterPath r;
+    for (int i = 0; i < l.size(); i++) {
+        QPainterPath b = s.createStroke(area(l[i])).simplified();
+        for (int j = i + 1; j < l.size(); j++) b = b.subtracted(area(l[j]));
+        r = r.united(b);
+    }
+    return r;
+}
+
 void setQuadros(KisView *v, const QList<QPolygonF> &lista, double borda, const QString &nome, bool aoVivo)
 {
     KisImageSP img = v->image();
@@ -157,6 +193,7 @@ void setQuadros(KisView *v, const QList<QPolygonF> &lista, double borda, const Q
     KoShapeController *controle = v->canvasBase()->shapeController();
     KUndo2Command *cmd = new KUndo2Command(desfazer(nome));
     if (KoShape *velho = porNome(c, NOME_QUADROS)) controle->removeShape(velho, cmd);
+    if (KoShape *velho = porNome(c, NOME_COBERTOS)) controle->removeShape(velho, cmd);
     if (!lista.isEmpty()) {
         // a folha passa bem da página, para a borda dela nunca aparecer
         const double fora = borda * 4 + 20;
@@ -168,14 +205,33 @@ void setQuadros(KisView *v, const QList<QPolygonF> &lista, double borda, const Q
         }
         KoPathShape *s = KoPathShape::createShapeFromPainterPath(paraPonto(img).map(p));
         s->setFillRule(Qt::OddEvenFill);
-        s->setBackground(QSharedPointer<KoShapeBackground>(new KoColorBackground(Qt::white)));
+        const bool cobre = algumCobre(lista);
+        if (!cobre) s->setBackground(QSharedPointer<KoShapeBackground>(new KoColorBackground(Qt::white)));
         if (borda > 0) {
-            KoShapeStrokeSP t(new KoShapeStroke(borda / img->xRes(), QColor(17, 17, 17)));
+            KoShapeStrokeSP t(new KoShapeStroke(borda / img->xRes(), cobre ? QColor(17, 17, 17, 0) : QColor(17, 17, 17)));
             t->setJoinStyle(Qt::MiterJoin);
             s->setStroke(t);
         }
         s->setName(NOME_QUADROS);
         controle->addShapeDirect(s, c, cmd);
+        if (cobre) {
+            QPainterPath folha, dentro;
+            folha.addRect(QRectF(-fora, -fora, img->width() + 2 * fora, img->height() + 2 * fora));
+            for (const QPolygonF &q : lista) dentro = dentro.united(area(q));
+            KoShapeGroup *g = new KoShapeGroup;
+            auto poe = [&](const QPainterPath &x, const QColor &cor) {
+                if (x.isEmpty()) return;
+                KoPathShape *f = KoPathShape::createShapeFromPainterPath(paraPonto(img).map(x));
+                f->setFillRule(x.fillRule());
+                f->setBackground(QSharedPointer<KoShapeBackground>(new KoColorBackground(cor)));
+                f->setZIndex(g->shapeCount());
+                g->addShape(f);
+            };
+            poe(folha.subtracted(dentro), Qt::white);
+            if (borda > 0) poe(bordasAVista(lista, borda), QColor(17, 17, 17));
+            g->setName(NOME_COBERTOS);
+            controle->addShapeDirect(g, c, cmd);
+        }
     }
     v->canvasBase()->addCommand(aoVivo ? new AjusteAoVivo(desfazer(nome), cmd, img.data()) : cmd);
 }
@@ -213,6 +269,11 @@ static double calhaEntre(const QList<QPolygonF> &l, const Lado &A, const Lado &B
     const double meio = (ini + fim) / 2, db = T(b1) - T(b0);
     const QPointF pa = a0 + t * meio, pb = b0 + (b1 - b0) * (qAbs(db) > 1e-6 ? (meio - T(b0)) / db : 0);
     const double g = QPointF::dotProduct(pb - pa, na);
+    // com outro quadro no meio do caminho, não é uma calha entre os dois
+    if (g > 2 && g <= maxima) for (int i = 0; i < l.size(); i++) {
+        if (i == A.quadro || i == B.quadro) continue;
+        for (double k : {.1, .3, .5, .7, .9}) if (l[i].containsPoint(pa + na * g * k, Qt::OddEvenFill)) return -1;
+    }
     return g > -1 && g <= maxima ? qMax(0.0, g) : -1;
 }
 
@@ -234,9 +295,14 @@ QList<Lado> ladosJuntos(const QList<QPolygonF> &l, const Lado &inicio, double ma
 Lado ladoEm(const QList<QPolygonF> &l, const QPointF &p, double perto, double maxima)
 {
     Lado melhor;
-    const bool naCalha = quadroEm(l, p) < 0;
+    const int emCima = quadroEm(l, p);
+    const bool naCalha = emCima < 0;
     double menos = 1e12;
     cadaLado(l, [&](const Lado &x) {
+        if (x.quadro < emCima) {   // um lado coberto por outro quadro não se pega; o que só encosta, sim
+            const QPolygonF &c = l[x.quadro];
+            if (l[emCima].containsPoint((c[x.i] + c[(x.i + 1) % c.size()]) / 2, Qt::OddEvenFill) || c.containsPoint(p, Qt::OddEvenFill)) return;
+        }
         const QPolygonF &q = l[x.quadro];
         const QPointF a = q[x.i], d = q[(x.i + 1) % q.size()] - a;
         const double L2 = QPointF::dotProduct(d, d), t = L2 > 0 ? qBound(0.0, QPointF::dotProduct(p - a, d) / L2, 1.0) : 0;
@@ -576,7 +642,7 @@ void medeSolto(Balao &b)
     b.h = linhas.size() * f * 1.14 + b.corpo * .35;
 }
 
-Balao poeBalao(KisView *v, const Balao &novo, const QString &nome)
+Balao poeBalao(KisView *v, const Balao &novo, const QString &nome, bool aoVivo)
 {
     KisImageSP img = v->image();
     KisShapeLayer *c = camadaDeVetor(v, CAMADA_BALOES);
@@ -621,7 +687,7 @@ Balao poeBalao(KisView *v, const Balao &novo, const QString &nome)
     g->setZIndex(z);
     g->setName(guardaNome(b, paraPixel(img).mapRect(g->absoluteOutlineRect())));
     controle->addShapeDirect(g, c, cmd);
-    v->canvasBase()->addCommand(cmd);
+    v->canvasBase()->addCommand(aoVivo ? new AjusteAoVivo(desfazer(nome), cmd, img.data()) : cmd);
     b.forma = g;
     return b;
 }

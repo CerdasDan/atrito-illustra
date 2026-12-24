@@ -242,6 +242,27 @@ jobs:
             Build de teste da branch `${{ github.ref_name }}` (commit ${{ env.CI_COMMIT_SHORT_SHA }}).
             Baixe o zip, descompacte e abra `AtritoIllustra\bin\krita.exe`.
 
+      # O mesmo zip num endereço que nunca muda, para o link enviado às pessoas baixar sempre a versão mais nova
+      - name: Cópia com nome fixo
+        shell: pwsh
+        run: |
+          Copy-Item $env:PACKAGE AtritoIllustra-win.zip
+          $v = (Select-String -Path CMakeLists.txt -Pattern 'ATRITO_ILLUSTRA_VERSION_STRING "([^"]+)"').Matches[0].Groups[1].Value
+          "ATRITO_VERSAO=$v" >> $env:GITHUB_ENV
+
+      - name: Link fixo da versão mais nova
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: illustra-mais-nova
+          name: Atrito Illustra ${{ env.ATRITO_VERSAO }} (a mais nova)
+          prerelease: true
+          target_commitish: ${{ github.sha }}
+          files: AtritoIllustra-win.zip
+          body: |
+            Atrito Illustra ${{ env.ATRITO_VERSAO }}, para testes. Este endereço baixa sempre a versão mais nova.
+            Baixe o zip, descompacte numa pasta nova e abra `AtritoIllustra\bin\krita.exe`.
+            O número da versão aparece na tela inicial do app.
+
       - name: Logs
         if: always()
         uses: actions/upload-artifact@v4

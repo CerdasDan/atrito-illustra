@@ -18,6 +18,8 @@
 #include <KisGlobalResourcesInterface.h>
 #include <KoCompositeOpRegistry.h>
 #include <kis_group_layer.h>
+#include <kis_config.h>
+#include <kritaversion.h>
 #include <kis_image.h>
 #include <kis_layer.h>
 #include <kis_layer_properties_icons.h>
@@ -54,10 +56,68 @@ using namespace Atrito;
 
 //-------------------------------------------------------------- roda de cor
 
-AtritoRoda::AtritoRoda(int lado, QWidget *pai) : QWidget(pai)
+/// O botãozinho no canto da roda, com o desenho da outra forma
+class AtritoTrocaRoda : public QWidget
+{
+public:
+    explicit AtritoTrocaRoda(QWidget *pai) : QWidget(pai)
+    {
+        setFixedSize(21, 21);
+        setCursor(Qt::PointingHandCursor);
+        setAttribute(Qt::WA_Hover);
+        dica();
+    }
+    void dica() { setToolTip(AtritoEstado::rodaTriangulo() ? QStringLiteral("Trocar para o quadrado") : QStringLiteral("Trocar para o triângulo")); }
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        relevo(p, rect(), cores().corpo);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(cores().tinta);
+        if (AtritoEstado::rodaTriangulo()) p.drawRect(QRectF(6, 6, 9, 9));
+        else p.drawPolygon(QPolygonF({QPointF(6, 5), QPointF(16, 10.5), QPointF(6, 16)}));
+    }
+    void mousePressEvent(QMouseEvent *e) override
+    {
+        e->accept();
+        AtritoEstado::instance()->setRodaTriangulo(!AtritoEstado::rodaTriangulo());
+    }
+};
+
+AtritoRoda::AtritoRoda(int lado, QWidget *pai) : QWidget(pai), m_triangulo(AtritoEstado::rodaTriangulo())
 {
     setFixedSize(lado, lado);
     setCursor(Qt::CrossCursor);
+    AtritoTrocaRoda *b = new AtritoTrocaRoda(this);
+    b->move(0, lado - b->height());
+    connect(AtritoEstado::instance(), &AtritoEstado::mudouRoda, this, [this, b] {
+        m_triangulo = AtritoEstado::rodaTriangulo();
+        b->dica();
+        b->update();
+        update();
+    });
+}
+
+/// Os cantos do triângulo: a cor pura à direita, o branco em cima e o preto embaixo
+void AtritoRoda::cantos(QPointF &pura, QPointF &branco, QPointF &escuro) const
+{
+    const double m = width() / 2.0, r = m - 1 - width() * .1 - 3;
+    pura = QPointF(m + r, m);
+    branco = QPointF(m - r / 2, m - r * std::sqrt(3.0) / 2);
+    escuro = QPointF(m - r / 2, m + r * std::sqrt(3.0) / 2);
+}
+
+/// Quanto de cor pura e de branco há num ponto do triângulo (o resto é preto)
+void AtritoRoda::pesos(const QPointF &p, double &c, double &b) const
+{
+    QPointF C, B, K;
+    cantos(C, B, K);
+    const QPointF u = C - K, v = B - K, d = p - K;
+    const double det = u.x() * v.y() - u.y() * v.x();
+    c = (d.x() * v.y() - d.y() * v.x()) / det;
+    b = (u.x() * d.y() - u.y() * d.x()) / det;
 }
 
 void AtritoRoda::setCor(const QColor &c)
@@ -81,7 +141,36 @@ void AtritoRoda::paintEvent(QPaintEvent *)
     anel.addEllipse(QPointF(m, m), R, R);
     anel.addEllipse(QPointF(m, m), r, r);
     p.fillPath(anel, g);
+    if (m_triangulo) {
+        if (m_desenhoH != m_h || m_desenho.isNull()) {
+            const double z = 2;   // desenhado no dobro, para a beirada sair lisa
+            const QColor h = QColor::fromHsvF(m_h, 1, 1);
+            m_desenho = QImage(int(width() * z), int(height() * z), QImage::Format_ARGB32_Premultiplied);
+            m_desenho.fill(Qt::transparent);
+            for (int y = 0; y < m_desenho.height(); y++) {
+                QRgb *l = reinterpret_cast<QRgb *>(m_desenho.scanLine(y));
+                for (int x = 0; x < m_desenho.width(); x++) {
+                    double c, b;
+                    pesos(QPointF((x + .5) / z, (y + .5) / z), c, b);
+                    if (c < -.02 || b < -.02 || c + b > 1.02) continue;
+                    c = qBound(0.0, c, 1.0);
+                    b = qBound(0.0, b, 1.0 - c);
+                    l[x] = qRgb(qRound(h.red() * c + 255 * b), qRound(h.green() * c + 255 * b), qRound(h.blue() * c + 255 * b));
+                }
+            }
+            m_desenhoH = m_h;
+        }
+        QPointF C, B, K;
+        cantos(C, B, K);
+        QPainterPath t;
+        t.addPolygon(QPolygonF({C, B, K}));
+        t.closeSubpath();
+        QBrush tinta(m_desenho);
+        tinta.setTransform(QTransform::fromScale(.5, .5));
+        p.fillPath(t, tinta);
+    }
     const QRectF quad(m - q, m - q, 2 * q, 2 * q);
+    if (!m_triangulo) {
     p.fillRect(quad, QColor::fromHsvF(m_h, 1, 1));
     QLinearGradient h(quad.topLeft(), quad.topRight());
     h.setColorAt(0, Qt::white);
@@ -91,6 +180,7 @@ void AtritoRoda::paintEvent(QPaintEvent *)
     v.setColorAt(0, QColor(0, 0, 0, 0));
     v.setColorAt(1, Qt::black);
     p.fillRect(quad, v);
+    }
     auto alvo = [&](const QPointF &c) {
         p.setBrush(Qt::NoBrush);
         p.setPen(QPen(preto(), 2.5));
@@ -100,7 +190,13 @@ void AtritoRoda::paintEvent(QPaintEvent *)
     };
     const double a = m_h * 2 * M_PI;
     alvo(QPointF(m + std::cos(a) * (R + r) / 2, m + std::sin(a) * (R + r) / 2));
-    alvo(QPointF(m - q + m_s * 2 * q, m + q - m_v * 2 * q));
+    if (m_triangulo) {
+        QPointF C, B, K;
+        cantos(C, B, K);
+        alvo(K + (C - K) * (m_s * m_v) + (B - K) * ((1 - m_s) * m_v));
+    } else {
+        alvo(QPointF(m - q + m_s * 2 * q, m + q - m_v * 2 * q));
+    }
 }
 
 void AtritoRoda::toca(const QPointF &e)
@@ -112,6 +208,26 @@ void AtritoRoda::toca(const QPointF &e)
         // num preto ou cinza, girar a roda já mostra a cor
         if (m_s < .05) m_s = .8;
         if (m_v < .1) m_v = .85;
+    } else if (m_triangulo) {
+        QPointF C, B, K, x = e;
+        cantos(C, B, K);
+        double c, b;
+        pesos(e, c, b);
+        if (c < 0 || b < 0 || c + b > 1) {   // fora do triângulo vale o ponto mais perto da beirada
+            double menos = 1e12;
+            const QPair<QPointF, QPointF> lados[] = {{C, B}, {B, K}, {K, C}};
+            for (const auto &l : lados) {
+                const QPointF u = l.second - l.first;
+                const QPointF t = l.first + u * qBound(0.0, QPointF::dotProduct(e - l.first, u) / QPointF::dotProduct(u, u), 1.0);
+                const double dist = QLineF(e, t).length();
+                if (dist < menos) { menos = dist; x = t; }
+            }
+            pesos(x, c, b);
+        }
+        c = qBound(0.0, c, 1.0);
+        b = qBound(0.0, b, 1.0 - c);
+        m_v = qMin(1.0, c + b);
+        if (m_v > .002) m_s = qBound(0.0, c / (c + b), 1.0);
     } else {
         m_s = qBound(0.0, (d.x() + q) / (2 * q), 1.0);
         m_v = qBound(0.0, (q - d.y()) / (2 * q), 1.0);
@@ -175,7 +291,11 @@ void AtritoAmostras::paintEvent(QPaintEvent *)
 
 void AtritoAmostras::mousePressEvent(QMouseEvent *e)
 {
-    for (int i = 0; i < m_cores.size(); i++) if (casa(i).adjusted(0, 0, 2, 2).contains(e->pos())) return Q_EMIT escolheu(QColor(m_cores[i]));
+    for (int i = 0; i < m_cores.size(); i++) {
+        if (!casa(i).adjusted(0, 0, 2, 2).contains(e->pos())) continue;
+        if (e->button() != Qt::RightButton) return Q_EMIT escolheu(QColor(m_cores[i]));
+        return Q_EMIT botaoDireito(i, mapToGlobal(e->pos()));
+    }
 }
 
 //-------------------------------------------------------------- cor
@@ -230,7 +350,7 @@ void AtritoPainelCor::monta()
             m_colorida = !m_colorida;
             colorida->setLigado(m_colorida);
             if (m_roda) m_roda->parentWidget()->setVisible(m_colorida);
-            if (m_paleta) m_paleta->setVisible(m_colorida);
+            if (m_salvas) m_salvas->setVisible(m_colorida);
         });
     }
     QWidget *par = new QWidget;
@@ -245,12 +365,27 @@ void AtritoPainelCor::monta()
     connect(m_roda, &AtritoRoda::mudou, m_motor, &AtritoMotor::setCor);
     m_paleta = new AtritoAmostras(11, 250);
     connect(m_paleta, &AtritoAmostras::escolheu, m_motor, &AtritoMotor::setCor);
+    m_paleta->setToolTip(QStringLiteral("Clique para usar a cor. Botão direito para guardar a cor atual no lugar dela."));
+    connect(m_paleta, &AtritoAmostras::botaoDireito, this, &AtritoPainelCor::menuDaPaleta);
+    m_recentes = new AtritoAmostras(11, 250);
+    connect(m_recentes, &AtritoAmostras::escolheu, m_motor, &AtritoMotor::setCor);
+    // as cores guardadas e as usadas há pouco, cada uma com o seu nome
+    m_salvas = new QWidget;
+    QVBoxLayout *ls = new QVBoxLayout(m_salvas);
+    ls->setContentsMargins(0, 0, 0, 0);
+    ls->setSpacing(2);
+    ls->addWidget(new Rotulo(QStringLiteral("Suas cores · botão direito troca"), texto(12), 250, Rotulo::Fraca));
+    ls->addWidget(m_paleta);
+    m_rotuloRecentes = new Rotulo(QStringLiteral("Usadas há pouco"), texto(12), 250, Rotulo::Fraca);
+    ls->addWidget(m_rotuloRecentes);
+    ls->addWidget(m_recentes);
     m_l->addWidget(par);
-    m_l->addWidget(m_paleta);
+    m_l->addWidget(m_salvas);
     if (m_tons) {
         par->hide();
-        m_paleta->hide();
+        m_salvas->hide();
     }
+    connect(m_motor, &AtritoMotor::mudouPaleta, this, &AtritoPainelCor::atualiza);
     atualiza();
 }
 
@@ -265,9 +400,30 @@ void AtritoPainelCor::atualiza()
     if (m_cinzas) m_cinzas->setCores(lista("cinzas"), atual);
     m_roda->setCor(m_motor->cor());
     m_duas->update();
-    QStringList p = lista("paleta");
-    for (const QString &c : m_motor->recentes()) if (!p.contains(c)) p << c;
-    m_paleta->setCores(p.mid(0, 33), atual);
+    const QStringList p = m_motor->paleta(), r = m_motor->recentes();
+    m_paleta->setCores(p, atual);
+    m_recentes->setCores(r, p.contains(atual) ? QString() : atual);
+    m_rotuloRecentes->setVisible(!r.isEmpty());
+    m_recentes->setVisible(!r.isEmpty());
+}
+
+void AtritoPainelCor::menuDaPaleta(int i, const QPoint &onde)
+{
+    AtritoMotor *m = m_motor;
+    const QString cor = m->cor().name();
+    ItemDeMenu guarda, volta, todas;
+    guarda.nome = QStringLiteral("Guardar a cor atual aqui");
+    guarda.vale = m->paleta().value(i) != cor;
+    guarda.faz = [m, i, cor] { m->guardaNaPaleta(i, cor); };
+    volta.nome = QStringLiteral("Voltar à cor original");
+    volta.vale = m->paleta().value(i) != AtritoMotor::paletaDeFabrica().value(i);
+    volta.faz = [m, i] { m->guardaNaPaleta(i, AtritoMotor::paletaDeFabrica().value(i)); };
+    todas.nome = QStringLiteral("Voltar todas às originais");
+    todas.vale = m->paleta() != AtritoMotor::paletaDeFabrica();
+    todas.faz = [m] { m->guardaNaPaleta(-1, QString()); };
+    Lista *l = new Lista({guarda, volta, todas}, window());
+    connect(l, &Lista::fechou, l, &QObject::deleteLater);
+    l->abre(onde);
 }
 
 //-------------------------------------------------------------- retículas prontas
@@ -336,13 +492,13 @@ static QImage &paletaDoMisturador()
 {
     static QImage q;
     if (q.isNull()) {
-        q = QImage(500, 208, QImage::Format_ARGB32_Premultiplied);
+        q = QImage(500, 168, QImage::Format_ARGB32_Premultiplied);
         q.fill(QColor(0xf2, 0xee, 0xe6));
         QPainter p(&q);
         p.setRenderHint(QPainter::Antialiasing);
         p.setPen(Qt::NoPen);
         struct M { const char *c; int x, y; };
-        for (const M &m : {M{"#d8392b", 70, 54}, M{"#f6c343", 175, 54}, M{"#2f78c4", 280, 54}, M{"#2d5d34", 385, 54}, M{"#5a3320", 450, 138}}) {
+        for (const M &m : {M{"#d8392b", 70, 46}, M{"#f6c343", 175, 46}, M{"#2f78c4", 280, 46}, M{"#2d5d34", 385, 46}, M{"#5a3320", 450, 118}}) {
             p.save();
             p.translate(m.x, m.y);
             p.rotate(17);
@@ -354,17 +510,43 @@ static QImage &paletaDoMisturador()
     return q;
 }
 
+static QList<QImage> &voltasDoMisturador() { static QList<QImage> l; return l; }
+
+static void guardaVolta()
+{
+    QList<QImage> &l = voltasDoMisturador();
+    l << paletaDoMisturador();
+    while (l.size() > 30) l.removeFirst();
+}
+
+int AtritoMisturador::opacidade() { return KisConfig(true).readEntry<int>("AtritoMisturaOpacidade", 45); }
+int AtritoMisturador::forca() { return KisConfig(true).readEntry<int>("AtritoMisturaForca", 50); }
+void AtritoMisturador::setOpacidade(int v) { KisConfig(false).writeEntry<int>("AtritoMisturaOpacidade", v); }
+void AtritoMisturador::setForca(int v) { KisConfig(false).writeEntry<int>("AtritoMisturaForca", v); }
+bool AtritoMisturador::temVolta() { return !voltasDoMisturador().isEmpty(); }
+
+bool AtritoMisturador::desfaz()
+{
+    if (!temVolta()) return false;
+    paletaDoMisturador() = voltasDoMisturador().takeLast();
+    update();
+    Q_EMIT mudouVolta();
+    return true;
+}
+
 AtritoMisturador::AtritoMisturador(AtritoMotor *motor, QWidget *pai) : QWidget(pai), m_motor(motor)
 {
-    setFixedSize(250, 104);
+    setFixedSize(250, 84);
     setCursor(Qt::CrossCursor);
 }
 
 void AtritoMisturador::limpa()
 {
+    guardaVolta();
     paletaDoMisturador() = QImage();
     paletaDoMisturador();
     update();
+    Q_EMIT mudouVolta();
 }
 
 void AtritoMisturador::paintEvent(QPaintEvent *)
@@ -395,26 +577,32 @@ void AtritoMisturador::passa(const QPointF &ate)
         p.fillRect(i.rect(), g);
         return i;
     }();
+    // Um passo a cada 4 pixels andados, nem mais nem menos: parar o mouse ou ir devagar não carrega na tinta.
+    // Uma passada inteira dá uns 13 passos em cada ponto, e juntos eles somam a opacidade pedida.
+    const double L = QLineF(m_ultimo, ate).length(), passo = 4;
+    const int n = m_comeco ? 1 : int(L / passo);
+    if (n < 1) return;
     QImage &q = paletaDoMisturador();
-    const double L = QLineF(m_ultimo, ate).length();
-    const int n = qMax(1, qCeil(L / 4));
+    const double op = qBound(.01, m_op / 100.0, .99), tinta = m_comeco ? op * .5 : 1 - std::pow(1 - op, 1 / 7.0), suja = m_forca / 100.0 * .26;
+    const QPointF de = m_ultimo, vai = L > 0 ? (ate - de) / L * passo : QPointF();
     for (int i = 1; i <= n; i++) {
-        const QPointF c = m_ultimo + (ate - m_ultimo) * (i / double(n)), o = c - QPointF(T / 2.0, T / 2.0);
+        const QPointF c = m_comeco ? ate : de + vai * i, o = c - QPointF(T / 2.0, T / 2.0);
         QImage t = m_carga;
         QPainter a(&t);
         a.setCompositionMode(QPainter::CompositionMode_DestinationIn);
         a.drawImage(0, 0, ponta);
         a.end();
-        QPainter b(&q);
-        b.setOpacity(.75);
-        b.drawImage(o, t);
-        b.end();
         // a ponta vai se sujando com a tinta de baixo
         QPainter d(&m_carga);
-        d.setOpacity(.2);
+        d.setOpacity(suja);
         d.drawImage(QRectF(0, 0, T, T), q, QRectF(o, QSizeF(T, T)));
+        d.end();
+        QPainter b(&q);
+        b.setOpacity(tinta);
+        b.drawImage(o, t);
+        m_ultimo = c;
     }
-    m_ultimo = ate;
+    m_comeco = false;
     update();
 }
 
@@ -422,10 +610,15 @@ void AtritoMisturador::mousePressEvent(QMouseEvent *e)
 {
     const QPointF p = QPointF(e->pos()) * 2;
     if (m_pega || (e->modifiers() & Qt::AltModifier)) return pegaCor(p);
+    guardaVolta();
+    m_op = opacidade();
+    m_forca = forca();
+    m_comeco = true;
     m_carga = QImage(54, 54, QImage::Format_ARGB32_Premultiplied);
     m_carga.fill(m_motor->cor());
     m_ultimo = p;
     passa(p);
+    Q_EMIT mudouVolta();
 }
 
 void AtritoMisturador::mouseMoveEvent(QMouseEvent *e)
@@ -692,7 +885,7 @@ AtritoPainelCamadas::AtritoPainelCamadas(AtritoMotor *motor, QWidget *pai) : QWi
     m_rola = new Rolagem(true);
     m_lista = new AtritoListaDeCamadas(motor);
     m_rola->setConteudo(m_lista);
-    m_rola->setMinimumHeight(98);
+    m_rola->setMinimumHeight(72);
     QHBoxLayout *meio = new QHBoxLayout;
     meio->setContentsMargins(8, 0, 8, 0);
     meio->addWidget(m_rola);
@@ -1202,7 +1395,15 @@ void AtritoInicio::refaz()
     const int margem = qBound(16, width() / 25, 56);
     l->setContentsMargins(margem, qBound(16, height() / 32, 34), margem, 24);
     l->setSpacing(0);
-    l->addWidget(new Rotulo(QStringLiteral("O que você vai fazer hoje?"), boldonse(qBound(20.0, width() * .023, 29.0))));
+    // a versão fica no alto, à direita: é a primeira coisa a conferir quando alguém relata um problema
+    QHBoxLayout *cabeca = new QHBoxLayout;
+    cabeca->setSpacing(12);
+    Rotulo *versao = new Rotulo(QStringLiteral("Versão ") + QStringLiteral(ATRITO_ILLUSTRA_VERSION_STRING), texto(15, true));
+    versao->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    versao->setMinimumWidth(versao->sizeHint().width());
+    cabeca->addWidget(new Rotulo(QStringLiteral("O que você vai fazer hoje?"), boldonse(qBound(20.0, width() * .023, 29.0))), 1);
+    cabeca->addWidget(versao);
+    l->addLayout(cabeca);
     l->addSpacing(6);
     l->addWidget(new Rotulo(QStringLiteral("Cada escolha abre com as ferramentas certas já à mão. Dá para trocar depois, nas três abas do topo."), texto(16)));
     l->addSpacing(16);

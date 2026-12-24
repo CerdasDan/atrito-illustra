@@ -45,6 +45,11 @@ protected:
     void mouseMoveEvent(QMouseEvent *e) override;
 private:
     void toca(const QPointF &p);
+    void cantos(QPointF &pura, QPointF &branco, QPointF &escuro) const;
+    void pesos(const QPointF &p, double &c, double &b) const;
+    bool m_triangulo;
+    QImage m_desenho;
+    double m_desenhoH {-1};
     double m_h {0}, m_s {0}, m_v {.07};
     bool m_noAnel {false};
 };
@@ -58,6 +63,7 @@ public:
     void setCores(const QStringList &cores, const QString &atual);
 Q_SIGNALS:
     void escolheu(const QColor &c);
+    void botaoDireito(int i, const QPoint &onde);
 protected:
     void paintEvent(QPaintEvent *) override;
     void mousePressEvent(QMouseEvent *e) override;
@@ -75,13 +81,15 @@ public:
     AtritoPainelCor(AtritoMotor *motor, bool tons, QWidget *pai = nullptr);
 private Q_SLOTS:
     void atualiza();
+    void menuDaPaleta(int i, const QPoint &onde);
 private:
     void monta();
     AtritoMotor *m_motor;
     bool m_tons, m_colorida {false};
     QVBoxLayout *m_l;
     AtritoRoda *m_roda {nullptr};
-    AtritoAmostras *m_paleta {nullptr}, *m_cinzas {nullptr};
+    AtritoAmostras *m_paleta {nullptr}, *m_cinzas {nullptr}, *m_recentes {nullptr};
+    QWidget *m_salvas {nullptr}, *m_rotuloRecentes {nullptr};
     QWidget *m_duas {nullptr};
 };
 
@@ -106,6 +114,15 @@ public:
     explicit AtritoMisturador(AtritoMotor *motor, QWidget *pai = nullptr);
     void setPega(bool v) { m_pega = v; }
     void limpa();
+    bool desfaz();
+    static bool temVolta();
+    /// Quanto de tinta cada passada deixa e quanto ela puxa da cor de baixo, de 1 a 100
+    static int opacidade();
+    static int forca();
+    static void setOpacidade(int v);
+    static void setForca(int v);
+Q_SIGNALS:
+    void mudouVolta();
 protected:
     void paintEvent(QPaintEvent *) override;
     void mousePressEvent(QMouseEvent *e) override;
@@ -116,7 +133,8 @@ private:
     AtritoMotor *m_motor;
     QImage m_carga;
     QPointF m_ultimo;
-    bool m_pega {false};
+    bool m_pega {false}, m_comeco {false};
+    int m_op {45}, m_forca {50};
 };
 
 class AtritoReferencia : public QWidget

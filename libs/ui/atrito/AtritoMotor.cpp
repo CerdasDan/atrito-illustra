@@ -234,6 +234,30 @@ void AtritoMotor::corUsada()
     Q_EMIT mudouCor();
 }
 
+QStringList AtritoMotor::paletaDeFabrica()
+{
+    QStringList l;
+    for (const QJsonValue &v : AtritoEstado::dados().value(QLatin1String("paleta")).toArray()) l << v.toString();
+    return l;
+}
+
+QStringList AtritoMotor::paleta() const
+{
+    QStringList l = paletaDeFabrica();
+    const QStringList minhas = KisConfig(true).readEntry<QString>("AtritoCoresGuardadas", QString()).split(QLatin1Char(','));
+    for (int i = 0; i < l.size() && i < minhas.size(); i++) if (QColor(minhas[i]).isValid()) l[i] = minhas[i];
+    return l;
+}
+
+void AtritoMotor::guardaNaPaleta(int i, const QString &cor)
+{
+    QStringList l = i < 0 ? paletaDeFabrica() : paleta();
+    if (i >= l.size()) return;
+    if (i >= 0) l[i] = cor;
+    KisConfig(false).writeEntry<QString>("AtritoCoresGuardadas", l.join(QLatin1Char(',')));
+    Q_EMIT mudouPaleta();
+}
+
 //-------------------------------------------------------------- ferramentas
 
 static KisPaintOpPresetSP pincelDoMotor(const QString &arquivo)

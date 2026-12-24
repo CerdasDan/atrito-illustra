@@ -7,6 +7,7 @@
  *  SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+#include "atrito/AtritoConfiguracoes.h" // Atrito Illustra
 #include "kis_dlg_preferences.h"
 
 #include <config-hdr.h>
@@ -2608,8 +2609,10 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     page->setObjectName("canvasonly");
     page->setHeader(i18n("Canvas-only"));
     page->setIcon(KisIconUtils::loadIcon("config-canvas-only"));
-    m_pages << page;
-    addPage(page);
+    // Atrito Illustra: esta página não muda nada aqui, então fica fora da lista
+    page->setParent(this);
+    vbox->setParent(this);
+    vbox->hide();
     m_fullscreenSettings = new FullscreenSettingsTab(vbox);
 
     // Pop-up Palette
@@ -2618,8 +2621,10 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     page->setObjectName("popuppalette");
     page->setHeader(i18n("Pop-up Palette"));
     page->setIcon(KisIconUtils::loadIcon("config-popup-palette"));
-    m_pages << page;
-    addPage(page);
+    // Atrito Illustra: esta página não muda nada aqui, então fica fora da lista
+    page->setParent(this);
+    vbox->setParent(this);
+    vbox->hide();
     m_popupPaletteSettings = new PopupPaletteTab(vbox);
 
     // Author profiles
@@ -2642,6 +2647,7 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     QStringList keys = preferenceSetRegistry->keys();
     keys.sort();
     Q_FOREACH(const QString &key, keys) {
+        if (AtritoConfiguracoes::paginaSemEfeito(key)) continue; // Atrito Illustra: a roda de cores do Krita não é usada
         KisAbstractPreferenceSetFactory *preferenceSetFactory = preferenceSetRegistry->value(key);
         KisPreferenceSet* preferenceSet = preferenceSetFactory->createPreferenceSet();
         vbox = new KoVBox();
@@ -2657,6 +2663,10 @@ KisDlgPreferences::KisDlgPreferences(QWidget* parent, const char* name)
     }
 
     connect(restoreDefaultsButton, SIGNAL(clicked(bool)), this, SLOT(slotDefault()));
+
+    // Atrito Illustra: as opções da nossa janela, sem as que só valem na do Krita
+    AtritoConfiguracoes::poePagina(this, m_pages.first());
+    AtritoConfiguracoes::escondeSobras(m_general, m_displaySettings);
 
     KisConfig cfg(true);
     QString currentPageName = cfg.readEntry<QString>("KisDlgPreferences/CurrentPage");

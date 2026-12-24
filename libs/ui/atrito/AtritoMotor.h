@@ -50,6 +50,10 @@ public:
     QColor cor() const;
     QColor cor2() const;
     QStringList recentes() const { return m_recentes; }
+    /// As cores guardadas pelo usuário, embaixo da roda
+    static QStringList paletaDeFabrica();
+    QStringList paleta() const;
+    void guardaNaPaleta(int i, const QString &cor);   // com -1, voltam todas as de fábrica
 
     double zoom() const;
     double rotacao() const;
@@ -98,6 +102,7 @@ Q_SIGNALS:
     void mudouImagem();
     void mudouCamada();
     void mudouCor();
+    void mudouPaleta();
     void mudouVistaDaPagina();
 
 private:

@@ -458,6 +458,7 @@ set(kritaui_LIB_SRCS
     atrito/AtritoPaineis.cpp # Atrito Illustra
     atrito/AtritoFiltros.cpp # Atrito Illustra
     atrito/AtritoJanela.cpp # Atrito Illustra
+    atrito/AtritoConfiguracoes.cpp # Atrito Illustra
     AtritoScreenshots.cpp # Atrito Illustra
 
     kis_mainwindow_observer.cpp

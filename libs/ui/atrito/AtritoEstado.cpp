@@ -43,6 +43,43 @@ QJsonObject AtritoEstado::dadosDoTipo(const QString &ferr, const QString &tipo)
     return porId(ferramenta(ferr).value(QLatin1String("tipos")).toArray(), tipo);
 }
 
+QPair<QString, QString> AtritoEstado::dono() const
+{
+    if (noMover() && m_escolhido == QLatin1String("quadro")) return {QStringLiteral("requadro"), QStringLiteral("modelos")};
+    return {m_ferr, tipo()};
+}
+
+QJsonObject AtritoEstado::dadosDoTipo() const
+{
+    QJsonObject o = dadosDoTipo(m_ferr, tipo());
+    if (!noMover() || m_escolhido.isEmpty()) return o;
+    const bool quadro = m_escolhido == QLatin1String("quadro");
+    QJsonObject de = quadro ? dadosDoTipo(QStringLiteral("requadro"), QStringLiteral("modelos")) : dadosDoTipo(QStringLiteral("balao"), m_escolhido);
+    if (de.isEmpty()) de = dadosDoTipo(QStringLiteral("texto"), m_escolhido);
+    if (de.isEmpty()) de = dadosDoTipo(QStringLiteral("balao"), QStringLiteral("oval"));
+    QJsonArray ajustes;
+    for (const QJsonValue &v : de.value(QLatin1String("ajustes")).toArray()) if (v.toObject().contains(QLatin1String("k"))) ajustes << v;
+    o.insert(QStringLiteral("ajustes"), ajustes);
+    return o;
+}
+
+void AtritoEstado::setEscolhido(const QString &tipo, const QString &fonte)
+{
+    if (m_escolhido == tipo && m_fonteEscolhida == fonte) return;
+    m_escolhido = tipo;
+    m_fonteEscolhida = fonte;
+    Q_EMIT mudouEscolhido();
+}
+
+bool AtritoEstado::rodaTriangulo() { return KisConfig(true).readEntry<bool>("AtritoRodaTriangulo", false); }
+
+void AtritoEstado::setRodaTriangulo(bool v)
+{
+    if (v == rodaTriangulo()) return;
+    KisConfig(false).writeEntry<bool>("AtritoRodaTriangulo", v);
+    Q_EMIT mudouRoda();
+}
+
 AtritoEstado::AtritoEstado()
 {
     KisConfig cfg(true);
@@ -119,6 +156,7 @@ void AtritoEstado::setAba(const QString &nova)
 void AtritoEstado::escolhe(const QString &ferr, const QString &tipo)
 {
     if (ferramenta(ferr).isEmpty()) return;
+    m_escolhido.clear();
     m_ferr = ferr;
     if (!tipo.isEmpty()) m_tipos.insert(ferr, tipo);
     if (ferr == QLatin1String("regua") && !m_mostraReguas) {
@@ -130,7 +168,8 @@ void AtritoEstado::escolhe(const QString &ferr, const QString &tipo)
 
 void AtritoEstado::setValor(const QString &k, const QVariant &v)
 {
-    setValorDe(m_ferr, tipo(), k, v);
+    const auto d = dono();
+    setValorDe(d.first, d.second, k, v);
 }
 
 void AtritoEstado::setValorDe(const QString &ferr, const QString &tipo, const QString &k, const QVariant &v)
@@ -138,7 +177,7 @@ void AtritoEstado::setValorDe(const QString &ferr, const QString &tipo, const QS
     const QString chave = ferr + QLatin1Char('/') + tipo + QLatin1Char('/') + k;
     if (m_valores.contains(chave) && m_valores.value(chave) == v) return;
     m_valores.insert(chave, v);
-    if (ferr == m_ferr && tipo == this->tipo()) Q_EMIT mudouValor(k);
+    if (qMakePair(ferr, tipo) == dono()) Q_EMIT mudouValor(k);
 }
 
 void AtritoEstado::setGrudar(bool v)

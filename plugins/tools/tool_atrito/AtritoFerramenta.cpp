@@ -92,6 +92,7 @@ void AtritoFerramenta::deactivate()
     m_temBalao = false;
     m_quadro = -1;
     estado()->aoApagar = {};
+    estado()->setEscolhido(QString());
     refresca();
     KisTool::deactivate();
 }
@@ -109,7 +110,29 @@ void AtritoFerramenta::mudouFerramenta()
     const bool mao = usa("mao");
     setCursor(mao ? Qt::OpenHandCursor : usa("texto") ? Qt::IBeamCursor : usa("objeto") || mexeEmQuadros() ? Qt::ArrowCursor : Qt::CrossCursor);
     if (img()) m_quadros = AtritoPagina::quadros(img(), &m_borda);
+    contaEscolhido();
     refresca();
+}
+
+void AtritoFerramenta::contaEscolhido()
+{
+    if (!m_ativa) return;
+    const bool balao = m_temBalao, quadro = !balao && m_quadro >= 0 && m_quadro < m_quadros.size();
+    QString o, fonte;
+    m_contando = true;   // aqui a página é que manda nos controles
+    if (usa("objeto") && tipo("obj") && balao) {
+        o = m_balao.tipo;
+        fonte = m_balao.fonte;
+        const QString f = estado()->ferr(), t = estado()->tipo();
+        estado()->setValorDe(f, t, QStringLiteral("esp"), qRound(m_balao.borda));
+        estado()->setValorDe(f, t, QStringLiteral("corpo"), qRound(m_balao.corpo));
+        estado()->setValorDe(f, t, QStringLiteral("fonte"), fonte);
+    } else if (quadro && mexeEmQuadros()) {
+        if (usa("objeto")) o = QStringLiteral("quadro");
+        for (const char *t : {"cortar", "novo", "modelos"}) estado()->setValorDe(QStringLiteral("requadro"), QLatin1String(t), QStringLiteral("esp"), qRound(m_borda));
+    }
+    estado()->setEscolhido(o, fonte);
+    m_contando = false;
 }
 
 bool AtritoFerramenta::mexeEmQuadros() const { return (usa("objeto") && tipo("obj")) || (usa("requadro") && tipo("modelos")); }
@@ -130,7 +153,7 @@ void AtritoFerramenta::aplicaCalha()
 {
     const bool h = m_calhaH, v = m_calhaV;
     m_calhaH = m_calhaV = false;
-    if (!m_ativa || !vista() || !usa("requadro") || m_pega != Nada) return;
+    if (!m_ativa || !vista() || !(usa("requadro") || estado()->escolhido() == QLatin1String("quadro")) || m_pega != Nada) return;
     if (AtritoJanela::instancia() && AtritoJanela::instancia()->motor()->vista() != vista()) return;
     double borda = 0;
     const QList<QPolygonF> antes = AtritoPagina::quadros(img(), &borda);
@@ -149,7 +172,8 @@ void AtritoFerramenta::aplicaCalha()
 
 void AtritoFerramenta::mudouValor(const QString &k)
 {
-    if (m_ativa && usa("requadro") && (k == QLatin1String("calhah") || k == QLatin1String("calhav") || k == QLatin1String("esp"))) {
+    if (m_contando) return;
+    if (m_ativa && (usa("requadro") || estado()->escolhido() == QLatin1String("quadro")) && (k == QLatin1String("calhah") || k == QLatin1String("calhav") || k == QLatin1String("esp"))) {
         // a página tem uma calha só: cortar, quadro novo e modelos andam juntos
         for (const char *t : {"cortar", "novo", "modelos"}) estado()->setValorDe(QStringLiteral("requadro"), QLatin1String(t), k, estado()->valor(k));
         m_calhaH |= k == QLatin1String("calhah");
@@ -162,7 +186,7 @@ void AtritoFerramenta::mudouValor(const QString &k)
         for (KisPaintingAssistantSP a : static_cast<KisCanvas2 *>(canvas())->paintingAssistantsDecoration()->assistants()) poeLinhasDaRegua(a, estado()->inteiro(k));
         return refresca();
     }
-    if (!m_ativa || !m_temBalao || !vista() || !(usa("balao") || usa("texto"))) return;
+    if (!m_ativa || !m_temBalao || !vista() || !(usa("balao") || usa("texto") || usa("objeto"))) return;
     // mexer nos ajustes muda o balão escolhido
     Balao b = m_balao;
     if (k == QLatin1String("corpo")) b.corpo = estado()->inteiro(k);
@@ -170,7 +194,7 @@ void AtritoFerramenta::mudouValor(const QString &k)
     else if (k == QLatin1String("esp")) b.borda = estado()->inteiro(k);
     else return;
     if (b.solto()) AtritoPagina::medeSolto(b);
-    m_balao = AtritoPagina::poeBalao(vista(), b, T("Ajustar balão"));
+    m_balao = AtritoPagina::poeBalao(vista(), b, T("Ajustar balão"), true);
     if (m_edita) { m_editando = m_balao; posicionaEdicao(); }
     refresca();
 }
@@ -252,6 +276,7 @@ bool AtritoFerramenta::apaga()
     if (m_temBalao) {
         AtritoPagina::apagaBalao(vista(), m_balao);
         m_temBalao = false;
+        contaEscolhido();
         refresca();
         return true;
     }
@@ -259,6 +284,7 @@ bool AtritoFerramenta::apaga()
         m_quadros.removeAt(m_quadro);
         m_quadro = -1;
         AtritoPagina::setQuadros(vista(), m_quadros, m_borda, T("Apagar quadro"));
+        contaEscolhido();
         refresca();
         return true;
     }
@@ -593,6 +619,12 @@ void AtritoFerramenta::continuePrimaryAction(KoPointerEvent *e)
 
 void AtritoFerramenta::endPrimaryAction(KoPointerEvent *e)
 {
+    terminaGesto(e);
+    contaEscolhido();
+}
+
+void AtritoFerramenta::terminaGesto(KoPointerEvent *e)
+{
     const Pega pega = m_pega;
     m_pega = Nada;
     m_b = convertToPixelCoord(e);
@@ -744,6 +776,11 @@ void AtritoFerramenta::paint(QPainter &g, const KoViewConverter &)
     if (m_pega == Nada && !m_edita) {   // acompanha o desfazer
         if (m_quadro >= 0) m_quadros = AtritoPagina::quadros(img(), &m_borda);
         atualizaBaloes();
+        // e os controles acompanham também, fora do desenho da tela
+        const AtritoEstado *s = estado();
+        const bool velho = !m_temBalao && m_quadro >= 0 && mexeEmQuadros() ? qRound(m_borda) != s->inteiro(QStringLiteral("esp"))
+                         : m_temBalao && usa("objeto") && (qRound(m_balao.borda) != s->inteiro(QStringLiteral("esp")) || qRound(m_balao.corpo) != s->inteiro(QStringLiteral("corpo")));
+        if ((velho || (!m_temBalao && m_quadro < 0 && !s->escolhido().isEmpty())) && !m_tCalha->isActive()) QTimer::singleShot(0, this, &AtritoFerramenta::contaEscolhido);
     }
     g.save();
     g.setRenderHint(QPainter::Antialiasing);

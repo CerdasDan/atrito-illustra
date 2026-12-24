@@ -458,8 +458,9 @@ void Faixa::paintEvent(QPaintEvent *)
     linha(p, Atrito::texto(13), QRectF(0, 7, width(), 18), QStringLiteral("%1 %2").arg(m_v).arg(m_un).trimmed(), Qt::AlignRight);
     const QFont forte = Atrito::texto(13, true);
     p.fillRect(QRect(width() - 70, 7, 70, 18), palette().color(QPalette::Window).alpha() ? c.corpo : c.corpo);
-    linha(p, forte, QRectF(0, 7, width(), 18), QStringLiteral("%1 %2").arg(m_v).arg(m_un).trimmed(), Qt::AlignRight);
-    linha(p, Atrito::texto(13.5), QRectF(0, 7, width() - 60, 18), m_nome);
+    const QString valor = QStringLiteral("%1 %2").arg(m_v).arg(m_un).trimmed();
+    linha(p, forte, QRectF(0, 7, width(), 18), valor, Qt::AlignRight);
+    linha(p, Atrito::texto(13.5), QRectF(0, 7, width() - qMin(60.0, QFontMetricsF(forte).horizontalAdvance(valor) + 5), 18), m_nome);
     const QRect trilho(0, 32, width(), 8);
     p.fillRect(trilho, c.linha);
     p.fillRect(trilho.adjusted(1, 1, -1, -1), c.poco);

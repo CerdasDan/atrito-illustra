@@ -124,6 +124,7 @@ AtritoJanela::AtritoJanela(KisMainWindow *janela, QWidget *palco)
     connect(estado(), &AtritoEstado::mudouAba, this, [this](const QString &) { refazComandos(); refazDireita(); posicionaSoltos(); QTimer::singleShot(60, m_motor, &AtritoMotor::ajustaNaTela); });
     connect(estado(), &AtritoEstado::mudouFerramenta, this, [this] { refazCaixa(); refazAjustes(); posicionaSoltos(); });
     connect(estado(), &AtritoEstado::mudouValor, this, &AtritoJanela::atualizaValor);
+    connect(estado(), &AtritoEstado::mudouEscolhido, this, &AtritoJanela::refazAjustes);
     connect(estado(), &AtritoEstado::mudouReguas, this, [this] { refazComandos(); if (estado()->ferr() == QLatin1String("regua")) refazAjustes(); });
     connect(m_motor, &AtritoMotor::mudouDocumento, this, &AtritoJanela::mudouDocumento);
     connect(m_motor, &AtritoMotor::mudouVistaDaPagina, this, &AtritoJanela::mudouVistaDaPagina);
@@ -491,11 +492,12 @@ void AtritoJanela::criaAtalhos()
         AtritoComando c;
         c.id = mais ? T("pincelmaior") : T("pincelmenor");
         c.tecla = T(t);
-        c.faz = [mais] {
+        c.faz = [this, mais] {
+            const double passo = m_repete ? 1.06 : 1.15;   // segurando a tecla, os passos são menores e seguidos
             const QVariant v = estado()->valor(T("tam"));
             if (!v.isValid()) return;
             const int n = v.toInt();
-            estado()->setValor(T("tam"), qBound(1, mais ? qMax(n + 1, qRound(n * 1.15)) : qMin(n - 1, qRound(n / 1.15)), 300));
+            estado()->setValor(T("tam"), qBound(1, mais ? qMax(n + 1, qRound(n * passo)) : qMin(n - 1, qRound(n / passo)), 300));
         };
         porTecla.insert(c.tecla, c);
     }
@@ -540,7 +542,9 @@ bool AtritoJanela::tecla(QObject *o, QKeyEvent *e)
     auto it = m_teclas.constFind(QKeySequence(e->key() | mods).toString());
     if (it == m_teclas.constEnd() && (mods & Qt::ShiftModifier)) it = m_teclas.constFind(QKeySequence(e->key() | (mods & ~int(Qt::ShiftModifier))).toString());   // Ctrl++ e / pedem Shift em alguns teclados
     if (it == m_teclas.constEnd()) return false;
-    if (e->isAutoRepeat() && !(mods & Qt::ControlModifier)) return true;
+    if (m_mistura && m_mistura->isVisible() && m_mistura->underMouse() && it.key() == QKeySequence(Qt::CTRL | Qt::Key_Z).toString() && m_mistura->desfaz()) return true;   // com o mouse no misturador, o desfazer é o dele
+    m_repete = e->isAutoRepeat();
+    if (m_repete && !(mods & Qt::ControlModifier) && e->key() != Qt::Key_BracketLeft && e->key() != Qt::Key_BracketRight) return true;
     QTimer::singleShot(0, this, *it);
     return true;
 }
@@ -944,7 +948,7 @@ void AtritoJanela::abreRapido(const QPoint &g)
     }
     AtritoAmostras *cores = new AtritoAmostras(11, 250);
     QStringList lista;
-    for (const QJsonValue &v : AtritoEstado::dados().value(QLatin1String("paleta")).toArray()) lista << v.toString();
+    lista = m_motor->paleta();
     for (const QString &r : m_motor->recentes()) if (!lista.contains(r)) lista << r;
     cores->setCores(lista.mid(0, 33), m_motor->cor().name());
     connect(cores, &AtritoAmostras::escolheu, c, [this, c](const QColor &x) { m_motor->setCor(x); c->close(); });
@@ -1243,13 +1247,31 @@ void AtritoJanela::refazDireita()
             QWidget *q = new QWidget;
             QVBoxLayout *lq = new QVBoxLayout(q);
             lq->setContentsMargins(8, 8, 8, 8);
-            lq->setSpacing(7);
+            lq->setSpacing(5);
             AtritoMisturador *mix = new AtritoMisturador(m_motor);
+            m_mistura = mix;
             lq->addWidget(mix);
+            QHBoxLayout *hf = new QHBoxLayout;
+            hf->setSpacing(10);
+            Faixa *fo = new Faixa(T("Opacidade"), 5, 100, T("%"), 1, QString(), 120), *ff = new Faixa(T("Mistura"), 0, 100, T("%"), 1, QString(), 120);
+            fo->setToolTip(T("Quanta tinta cada passada deixa"));
+            ff->setToolTip(T("Força da mistura: quanto a tinta puxa a cor que já está embaixo"));
+            fo->setValor(AtritoMisturador::opacidade());
+            ff->setValor(AtritoMisturador::forca());
+            connect(fo, &Faixa::mudou, mix, [](int v) { AtritoMisturador::setOpacidade(v); });
+            connect(ff, &Faixa::mudou, mix, [](int v) { AtritoMisturador::setForca(v); });
+            hf->addWidget(fo);
+            hf->addWidget(ff);
+            lq->addLayout(hf);
             QHBoxLayout *hb = new QHBoxLayout;
             hb->setSpacing(4);
-            Botao *a = new Botao(Botao::Relevo, T("Misturar")), *b = new Botao(Botao::Relevo, T("Pegar cor")), *c = new Botao(Botao::Relevo, T("Limpar"));
-            for (Botao *x : {a, b, c}) { x->setTamanhoDoTexto(13); x->setLargura(x == a ? 84 : 79); hb->addWidget(x); }
+            Botao *a = new Botao(Botao::Relevo, T("Misturar")), *b = new Botao(Botao::Relevo, T("Pegar cor")), *c = new Botao(Botao::Relevo, T("Limpar")), *z = new Botao(Botao::Relevo, T("Desfazer"));
+            hb->setSpacing(3);
+            for (Botao *x : {a, b, z, c}) { x->setTamanhoDoTexto(12); x->setLargura(x == a ? 67 : x == b ? 63 : x == z ? 60 : 51); hb->addWidget(x); }
+            a->setLampada(false);
+            z->setEnabled(AtritoMisturador::temVolta());
+            connect(z, &Botao::clicked, mix, &AtritoMisturador::desfaz);
+            connect(mix, &AtritoMisturador::mudouVolta, z, [z] { z->setEnabled(AtritoMisturador::temVolta()); });
             a->setLigado(true);
             connect(a, &Botao::clicked, mix, [=] { mix->setPega(false); a->setLigado(true); b->setLigado(false); });
             connect(b, &Botao::clicked, mix, [=] { mix->setPega(true); a->setLigado(false); b->setLigado(true); });

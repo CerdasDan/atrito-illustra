@@ -85,7 +85,7 @@ KRITAUI_EXPORT QPainterPath contorno(const Balao &b);
 KRITAUI_EXPORT QPainterPath letras(const Balao &b);
 KRITAUI_EXPORT void medeSolto(Balao &b);
 /// Põe ou troca um balão (troca quando b.forma existe). Devolve o balão que ficou na página
-KRITAUI_EXPORT Balao poeBalao(KisView *v, const Balao &b, const QString &nomeNoDesfazer);
+KRITAUI_EXPORT Balao poeBalao(KisView *v, const Balao &b, const QString &nomeNoDesfazer, bool aoVivo = false);
 KRITAUI_EXPORT void apagaBalao(KisView *v, const Balao &b);
 
 // retícula, balde e linhas

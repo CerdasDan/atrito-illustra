@@ -17,6 +17,7 @@
 #include <functional>
 
 class AtritoInicio;
+class AtritoMisturador;
 class AtritoMotor;
 class AtritoTira;
 
@@ -90,6 +91,8 @@ private Q_SLOTS:
     void mudouVistaDaPagina();
 
 private:
+    QPointer<AtritoMisturador> m_mistura;
+    bool m_repete {false};
     void criaComandos();
     void criaAtalhos();
     bool tecla(QObject *o, class QKeyEvent *e);
