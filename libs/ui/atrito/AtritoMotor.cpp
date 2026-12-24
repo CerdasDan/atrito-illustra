@@ -287,7 +287,8 @@ void AtritoMotor::aplicaTamanho()
     KisCanvasResourceProvider *r = vm()->canvasResourceProvider();
     if (e->valor(QStringLiteral("tam")).isValid()) r->setSize(e->inteiro(QStringLiteral("tam")));
     if (e->valor(QStringLiteral("op")).isValid()) r->setOpacity(e->inteiro(QStringLiteral("op")) / 100.0);
-    if (e->valor(QStringLiteral("pres")).isValid()) r->setDisablePressure(!e->ligado(QStringLiteral("pres")));
+    // apesar do nome, no Krita "DisablePressure" ligado quer dizer que a pressão vale
+    if (e->valor(QStringLiteral("pres")).isValid()) r->setDisablePressure(e->ligado(QStringLiteral("pres")));
     const QVariant mist = e->valor(QStringLiteral("mist"));
     if (mist.isValid() && r->currentPreset()) {
         for (KisUniformPaintOpPropertySP p : r->currentPreset()->uniformProperties()) {
