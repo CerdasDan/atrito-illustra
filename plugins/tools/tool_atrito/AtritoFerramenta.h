@@ -20,6 +20,7 @@
 
 class KisView;
 class QPlainTextEdit;
+class QTimer;
 
 class AtritoFerramenta : public KisTool
 {
@@ -64,6 +65,10 @@ private:
     void criaRegua(const QPointF &a, const QPointF &b);
     void guardaReguas(const QString &nome);
     bool apaga();
+    /// Quadros prontos podem ser ajustados com a mão, em Mover e em Modelos de página
+    bool mexeEmQuadros() const;
+    bool pegaLado(const QPointF &p);
+    void aplicaCalha();
 
     Pega m_pega {Nada};
     QPointF m_a, m_b, m_mouse;
@@ -74,7 +79,11 @@ private:
     QList<QPolygonF> m_quadros;
     double m_borda {5};
     int m_quadro {-1};
-    QPolygonF m_quadroAntes;
+    QList<QPolygonF> m_quadrosAntes;
+    QList<AtritoPagina::Lado> m_lados;       // os lados que andam juntos
+    QPointF m_normal;
+    QTimer *m_tCalha {nullptr};              // junta as mudanças enquanto o controle é arrastado
+    bool m_calhaH {false}, m_calhaV {false};
     KisPaintingAssistantHandleSP m_alca;
     QList<KisPaintingAssistantSP> m_reguasAntes;
     QPointer<QPlainTextEdit> m_edita;

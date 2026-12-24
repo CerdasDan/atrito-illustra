@@ -24,6 +24,7 @@
 #include "kis_pan_action.h"
 #include "kis_rotate_canvas_action.h"
 #include "KisPopupWidgetAction.h"
+#include "AtritoMoveCamadaAction.h" // Atrito Illustra
 #include "kis_tool_invocation_action.h"
 #include "kis_zoom_action.h"
 #include "kis_shortcut_configuration.h"
@@ -445,6 +446,7 @@ void KisInputProfileManager::Private::createActions()
     actions.append(new KisZoomAction());
     actions.append(new KisPopupWidgetAction());
     actions.append(new KisSelectLayerAction());
+    actions.append(new AtritoMoveCamadaAction()); // Atrito Illustra: Ctrl + arrastar move a camada
     actions.append(new KisGammaExposureAction());
     actions.append(new KisChangeFrameAction());
     actions.append(new KisZoomAndRotateAction());

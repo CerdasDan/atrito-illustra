@@ -36,7 +36,9 @@
 #include <kis_processing_applicator.h>
 #include <kundo2magicstring.h>
 
+#include <QElapsedTimer>
 #include <QFont>
+#include <QSharedPointer>
 #include <QFontMetricsF>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -126,7 +128,29 @@ QList<QPolygonF> quadros(KisImageSP img, double *borda)
     return r;
 }
 
-void setQuadros(KisView *v, const QList<QPolygonF> &lista, double borda, const QString &nome)
+/// Vários ajustes seguidos num passo só do desfazer. As partes são divididas porque o Qt descarta o comando juntado
+class AjusteAoVivo : public KUndo2Command
+{
+public:
+    AjusteAoVivo(const KUndo2MagicString &nome, KUndo2Command *c, const void *folha) : KUndo2Command(nome), m_folha(folha) { m_partes << QSharedPointer<KUndo2Command>(c); m_hora.start(); }
+    int id() const override { return 0x41545251; }
+    bool mergeWith(const KUndo2Command *outro) override
+    {
+        const AjusteAoVivo *o = dynamic_cast<const AjusteAoVivo *>(outro);
+        if (!o || o->m_folha != m_folha || o->text() != text() || m_hora.elapsed() > 1500) return false;
+        m_partes << o->m_partes;
+        m_hora.restart();
+        return true;
+    }
+    void redo() override { for (const auto &c : m_partes) c->redo(); }
+    void undo() override { for (int i = m_partes.size() - 1; i >= 0; i--) m_partes[i]->undo(); }
+private:
+    QList<QSharedPointer<KUndo2Command>> m_partes;
+    const void *m_folha;
+    QElapsedTimer m_hora;
+};
+
+void setQuadros(KisView *v, const QList<QPolygonF> &lista, double borda, const QString &nome, bool aoVivo)
 {
     KisImageSP img = v->image();
     KisShapeLayer *c = camadaDeVetor(v, CAMADA_QUADROS);
@@ -153,7 +177,141 @@ void setQuadros(KisView *v, const QList<QPolygonF> &lista, double borda, const Q
         s->setName(NOME_QUADROS);
         controle->addShapeDirect(s, c, cmd);
     }
-    v->canvasBase()->addCommand(cmd);
+    v->canvasBase()->addCommand(aoVivo ? new AjusteAoVivo(desfazer(nome), cmd, img.data()) : cmd);
+}
+
+//-------------------------------------------------------------- lados dos quadros e calhas
+
+static double areaDe(const QPolygonF &q)
+{
+    double a = 0;
+    for (int i = 0; i < q.size(); i++) { const QPointF p = q[i], r = q[(i + 1) % q.size()]; a += p.x() * r.y() - r.x() * p.y(); }
+    return a / 2;
+}
+
+static QPointF normalDe(const QPolygonF &q, int i)
+{
+    const QPointF d = q[(i + 1) % q.size()] - q[i];
+    const double L = std::hypot(d.x(), d.y());
+    if (L < 1e-6) return QPointF();
+    return (areaDe(q) > 0 ? QPointF(d.y(), -d.x()) : QPointF(-d.y(), d.x())) / L;
+}
+
+QPointF normalDoLado(const QList<QPolygonF> &l, const Lado &x) { return normalDe(l[x.quadro], x.i); }
+
+/// O espaço entre dois lados que se olham, medido no meio do trecho em comum; menor que zero se eles não se olham
+static double calhaEntre(const QList<QPolygonF> &l, const Lado &A, const Lado &B, double maxima)
+{
+    if (A.quadro == B.quadro) return -1;
+    const QPolygonF &qa = l[A.quadro], &qb = l[B.quadro];
+    const QPointF na = normalDe(qa, A.i), nb = normalDe(qb, B.i);
+    if (QPointF::dotProduct(na, nb) > -.97) return -1;   // até uns 14 graus de diferença
+    const QPointF t(-na.y(), na.x()), a0 = qa[A.i], a1 = qa[(A.i + 1) % qa.size()], b0 = qb[B.i], b1 = qb[(B.i + 1) % qb.size()];
+    auto T = [&](const QPointF &p) { return QPointF::dotProduct(p - a0, t); };
+    const double ini = qMax(qMin(T(a0), T(a1)), qMin(T(b0), T(b1))), fim = qMin(qMax(T(a0), T(a1)), qMax(T(b0), T(b1)));
+    if (fim - ini < 4) return -1;
+    const double meio = (ini + fim) / 2, db = T(b1) - T(b0);
+    const QPointF pa = a0 + t * meio, pb = b0 + (b1 - b0) * (qAbs(db) > 1e-6 ? (meio - T(b0)) / db : 0);
+    const double g = QPointF::dotProduct(pb - pa, na);
+    return g > -1 && g <= maxima ? qMax(0.0, g) : -1;
+}
+
+template<class F> static void cadaLado(const QList<QPolygonF> &l, F f)
+{
+    for (int q = 0; q < l.size(); q++) for (int i = 0; i < l[q].size(); i++) { Lado x; x.quadro = q; x.i = i; f(x); }
+}
+
+QList<Lado> ladosJuntos(const QList<QPolygonF> &l, const Lado &inicio, double maxima)
+{
+    QList<Lado> r {inicio};
+    for (int k = 0; k < r.size(); k++) {
+        const Lado a = r[k];
+        cadaLado(l, [&](const Lado &b) { if (!r.contains(b) && calhaEntre(l, a, b, maxima) >= 0) r << b; });
+    }
+    return r;
+}
+
+Lado ladoEm(const QList<QPolygonF> &l, const QPointF &p, double perto, double maxima)
+{
+    Lado melhor;
+    const bool naCalha = quadroEm(l, p) < 0;
+    double menos = 1e12;
+    cadaLado(l, [&](const Lado &x) {
+        const QPolygonF &q = l[x.quadro];
+        const QPointF a = q[x.i], d = q[(x.i + 1) % q.size()] - a;
+        const double L2 = QPointF::dotProduct(d, d), t = L2 > 0 ? qBound(0.0, QPointF::dotProduct(p - a, d) / L2, 1.0) : 0;
+        const double dist = QLineF(p, a + d * t).length();
+        if (dist >= menos) return;
+        if (dist > perto && !(naCalha && dist <= maxima && ladosJuntos(l, x, maxima).size() > 1)) return;
+        menos = dist;
+        melhor = x;
+    });
+    return melhor;
+}
+
+/// Empurra cada lado para fora (ou para dentro, se negativo) e acha os cantos novos
+static QPolygonF afasta(const QPolygonF &q, const QVector<double> &fora)
+{
+    const int n = q.size();
+    QPolygonF r;
+    for (int i = 0; i < n; i++) {
+        const int j = (i + n - 1) % n;   // o canto i fica entre o lado j e o lado i
+        const QPointF nj = normalDe(q, j), ni = normalDe(q, i);
+        const double det = nj.x() * ni.y() - nj.y() * ni.x(), a = fora[j], b = fora[i];
+        if (qAbs(det) < .08) r << q[i] + (qAbs(a) > qAbs(b) ? nj * a : ni * b);
+        else r << q[i] + QPointF((a * ni.y() - b * nj.y()) / det, (b * nj.x() - a * ni.x()) / det);
+    }
+    return r;
+}
+
+static bool cabe(const QPolygonF &antes, const QPolygonF &depois, double menor)
+{
+    const double a = areaDe(antes), b = areaDe(depois);
+    if (a * b <= 0) return false;
+    for (int i = 0; i < depois.size(); i++) {
+        // nenhum lado virou do avesso, e o quadro continua com um tamanho que dá para ver
+        const QPointF d0 = antes[(i + 1) % antes.size()] - antes[i], d1 = depois[(i + 1) % depois.size()] - depois[i];
+        if (QPointF::dotProduct(d0, d1) < 0) return false;
+    }
+    const QRectF r = depois.boundingRect(), r0 = antes.boundingRect();
+    return r.width() >= qMin(menor, r0.width() - .01) && r.height() >= qMin(menor, r0.height() - .01);
+}
+
+QList<QPolygonF> andaLados(const QList<QPolygonF> &l, const QList<Lado> &lados, const QPointF &n, double k, double menor)
+{
+    QList<QPolygonF> r = l;
+    for (int q = 0; q < l.size(); q++) {
+        QVector<double> fora(l[q].size(), 0);
+        bool mexe = false;
+        for (const Lado &x : lados) if (x.quadro == q) { fora[x.i] = k * QPointF::dotProduct(n, normalDe(l[q], x.i)); mexe = true; }
+        if (!mexe) continue;
+        r[q] = afasta(l[q], fora);
+        if (!cabe(l[q], r[q], menor)) return {};
+    }
+    return r;
+}
+
+QList<QPolygonF> comCalha(const QList<QPolygonF> &l, double h, double v, double maxima, double menor)
+{
+    QList<QPolygonF> r = l;
+    for (int q = 0; q < l.size(); q++) {
+        QVector<double> fora(l[q].size(), 0);
+        for (int i = 0; i < l[q].size(); i++) {
+            Lado a;
+            a.quadro = q;
+            a.i = i;
+            const QPointF n = normalDe(l[q], i);
+            const double nova = qAbs(n.y()) > qAbs(n.x()) ? h : v;
+            if (nova < 0) continue;
+            double agora = -1;
+            cadaLado(l, [&](const Lado &b) { const double g = calhaEntre(l, a, b, maxima); if (g >= 0 && (agora < 0 || g < agora)) agora = g; });
+            if (agora >= 0) fora[i] = (agora - nova) / 2;
+        }
+        const QPolygonF novo = afasta(l[q], fora);
+        if (!cabe(l[q], novo, menor)) return {};
+        r[q] = novo;
+    }
+    return r;
 }
 
 int quadroEm(const QList<QPolygonF> &lista, const QPointF &p)
@@ -505,12 +663,30 @@ static KisNodeSP camadaDePintura(KisView *v, const QString &preferida = QString(
     return KisNodeSP();
 }
 
+/// A página sem a camada de retículas: os pontinhos não são parede, então dá para trocar o tom de um quadro
+static KisPaintDeviceSP semReticulas(KisImageSP img)
+{
+    KisNodeSP tons = camada(img, QStringLiteral("Retículas"));
+    if (!tons || !tons->visible() || tons->parent() != img->root() || tons->exactBounds().isEmpty()) return img->projection();
+    KisPaintDeviceSP d = new KisPaintDevice(img->colorSpace());
+    KisPainter g(d);
+    const QRect r = img->bounds();
+    for (KisNodeSP n = img->root()->firstChild(); n; n = n->nextSibling()) {
+        const KisLayer *c = qobject_cast<KisLayer *>(n.data());
+        if (!c || n == tons || !n->visible() || !n->projection()) continue;
+        g.setOpacityU8(n->opacity());
+        g.setCompositeOpId(n->compositeOpId());
+        g.bitBlt(r.topLeft(), n->projection(), r);
+    }
+    return d;
+}
+
 KisSelectionSP areaEm(KisView *v, const QPoint &p, const Encher &e)
 {
     KisImageSP img = v->image();
     if (!img->bounds().contains(p)) return KisSelectionSP();
     img->waitForDone();
-    KisPaintDeviceSP olha = img->projection();
+    KisPaintDeviceSP olha = e.todas ? semReticulas(img) : img->projection();
     if (!e.todas) if (KisNodeSP n = camadaDePintura(v)) olha = n->paintDevice();
     KisFillPainter f;
     f.setWidth(img->width());
@@ -559,7 +735,7 @@ bool enche(KisView *v, const QPoint &p, const Encher &e)
     });
 }
 
-bool reticula(KisView *v, const QPoint &p, const QString &tipo, double dens, double lpi, double angulo, int vao)
+bool reticula(KisView *v, const QPoint &p, const QString &tipo, double dens, double lpi, double angulo, int vao, const QLineF &direcao, bool inverte)
 {
     Encher e;
     e.vao = vao;
@@ -572,11 +748,20 @@ bool reticula(KisView *v, const QPoint &p, const QString &tipo, double dens, dou
     const QRect r = s->selectedExactRect() & img->bounds();
     const double per = ppp(img) / qMax(1.0, lpi), a = qDegreesToRadians(angulo);
     const bool grad = tipo == QLatin1String("grad");
+    // sem direção, o degradê vai de cima para baixo da área
+    const QLineF dir = direcao.length() > 2 ? direcao : QLineF(r.center().x(), r.top(), r.center().x(), r.bottom() + 1);
+    const double L2 = qMax(1.0, dir.dx() * dir.dx() + dir.dy() * dir.dy());
     QImage pontos(r.size(), QImage::Format_ARGB32);
     for (int j = 0; j < r.height(); j++) {
         QRgb *l = reinterpret_cast<QRgb *>(pontos.scanLine(j));
-        const double d = grad ? dens * 1.5 * (1 - double(j) / r.height()) : dens;
-        for (int i = 0; i < r.width(); i++) l[i] = qRgba(17, 17, 17, qRound(tom(tipo, i + r.x(), j + r.y(), d, per, a) * 255));
+        for (int i = 0; i < r.width(); i++) {
+            double d = dens;
+            if (grad) {
+                const double u = qBound(0.0, ((i + r.x() - dir.x1()) * dir.dx() + (j + r.y() - dir.y1()) * dir.dy()) / L2, 1.0);
+                d = dens * 1.5 * (inverte ? u : 1 - u);
+            }
+            l[i] = qRgba(17, 17, 17, qRound(tom(tipo, i + r.x(), j + r.y(), d, per, a) * 255));
+        }
     }
     return pinta(v, n, QStringLiteral("Retícula"), [&](KisPaintDeviceSP d) {
         KisPaintDeviceSP fonte = new KisPaintDevice(d->colorSpace());

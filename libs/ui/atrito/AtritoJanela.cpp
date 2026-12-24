@@ -388,6 +388,7 @@ void AtritoJanela::criaComandos()
     krita("ssuave", "Suavizar a borda da seleção…", "", "", "featherselection");
     krita("scam", "Selecionar o desenho da camada", "", "", "selectopaque", "opacos");
     // régua
+    nosso("paginas", "Ver todas as páginas", "", "", [this] { abrePaginas(); }, {}, "lado a lado aberto gibi pares ordem organizar miniaturas gerenciador story");
     nosso("grudar", "Grudar o traço nas réguas", "Ctrl+1", "ima", [this] { estado()->setGrudar(!estado()->grudar()); avisa(estado()->grudar() ? T("O traço gruda nas réguas") : T("O traço não gruda mais nas réguas")); },
           [] { return estado()->grudar(); }, "snap encaixar imã", false);
     nosso("vreguas", "Mostrar réguas", "", "regua", [] { estado()->setMostraReguas(!estado()->mostraReguas()); }, [] { return estado()->mostraReguas(); }, "", false);
@@ -442,7 +443,7 @@ void AtritoJanela::criaComandos()
     krita("preferencias", "Configurações…", "", "", "options_configure", "preferências mesa digitalizadora tablet");
     // ajuda
     nosso("buscar", "Buscar um comando…", "Ctrl+K", "buscar", [this] { abreBusca(); }, {}, "", false);
-    nosso("atalhos", "Atalhos do teclado", "F1", "", [this] { abreAtalhos(); }, {}, "", false);
+    nosso("atalhos", "Atalhos e gestos", "F1", "", [this] { abreAtalhos(); }, {}, "teclado teclas ctrl control alt shift espaço mouse", false);
     krita("sobre", "Sobre o Atrito Illustra", "", "", "help_about_app", "krita licença créditos");
 
     auto M = [this](const char *nome, const QStringList &ids) { m_menus << qMakePair(T(nome), ids); };
@@ -450,7 +451,7 @@ void AtritoJanela::criaComandos()
     auto G = [](const char *s) { return QStringList{QLatin1Char('#') + QString::fromUtf8(s)}; };
     M("Arquivo", G("Começar") + L("novo abrir inicio") + G("Guardar") + L("salvar salvarcomo png") + G("Encerrar") + L("fechar sair"));
     M("Editar", L("desfazer refazer") + G("Área selecionada") + L("recortar copiar colar apagar encher") + G("Mudar o desenho") + L("transformar virarh virarv"));
-    M("Página", G("Páginas") + L("pnova pdup papaga") + G("Quadrinho") + L("modelos roteiro") + G("Tamanho") + L("tamanho tela girarpg"));
+    M("Página", G("Páginas") + L("paginas pnova pdup papaga") + G("Quadrinho") + L("modelos roteiro") + G("Tamanho") + L("tamanho tela girarpg"));
     M("Camada", G("Criar") + L("cnova cvetor pasta correcao") + G("Organizar") + L("cdup crenome cmescla capaga") + G("Como a camada se comporta") + L("crec calfa ctrava crasc mascara") + G("Efeitos que não estragam o desenho") + L("efborda efcor"));
     M("Seleção", L("studo snada sinv") + G("Usar") + L("recnova") + G("Ajustar") + L("smais smenos ssuave scam"));
     M("Régua", L("grudar vreguas") + G("Desenhar na beirada") + L("rreta rcurva relipse rfigura") + G("Desenhar numa direção") + L("rparalela rradial rconcentrica") + G("Perspectiva") + L("rpersp1 rpersp2 rpersp3") + G("Espelho e guias") + L("rsimetria rguia") + G("Limpar") + L("rlimpa"));
@@ -1108,7 +1109,7 @@ void AtritoJanela::refazAjustes()
                 connect(b, &QAbstractButton::clicked, this, [this, i] {
                     if (!m_motor->vista()) return;
                     AtritoPagina::aplicaModelo(m_motor->vista(), i, estado()->inteiro(QStringLiteral("calhah")), estado()->inteiro(QStringLiteral("calhav")), estado()->inteiro(QStringLiteral("esp")));
-                    avisa(T("Modelo aplicado. Para dividir mais, use \"Cortar um quadro\"."));
+                    avisa(T("Modelo aplicado. Puxe a calha ou os cantos para ajustar."));
                 });
                 gm->addWidget(b, i / 4, i % 4);
             }
@@ -1510,6 +1511,19 @@ static QString limpo(const QString &s)
     return r;
 }
 
+/// O que o mouse, a caneta e as teclas seguradas fazem em cima da página
+struct Gesto { const char *nome, *como, *busca; };
+static const Gesto GESTOS[] = {
+    {"Mover a página", "Espaço + arrastar", "pan navegar"},
+    {"Aproximar e afastar", "Rolar o mouse", "zoom roda ctrl control"},
+    {"Aproximar e afastar", "Ctrl + rolar", "zoom roda mouse"},
+    {"Girar a página", "Shift + Espaço + arrastar", "rotacionar"},
+    {"Pegar uma cor da página", "Alt + clicar", "conta-gotas contagotas"},
+    {"Mover o desenho da camada", "Ctrl + arrastar", "conta-gotas contagotas"},
+    {"Mudar o tamanho do pincel", "Shift + arrastar", "espessura"},
+    {"Menu rápido do pincel", "Botão direito", "tamanho opacidade cor"},
+};
+
 struct Achado { QString nome, onde, icone, tecla, busca; std::function<void()> faz; int nota {0}; };
 
 /// A lista de resultados da busca
@@ -1571,6 +1585,7 @@ void AtritoJanela::abreBusca()
                            sin.value(id).toString() + QLatin1Char(' ') + o.value(QLatin1String("sobre")).toString(), [id, tid] { estado()->escolhe(id, tid); }};
         }
     }
+    for (const Gesto &g : GESTOS) tudo << Achado{T(g.nome), T("Gesto na página"), QString(), T(g.como), T(g.busca) + T(" segurar tecla atalho"), [this] { abreAtalhos(); }, 2};
     // o resto do motor continua ao alcance por aqui, sem ocupar a tela
     for (QAction *a : m_mw->actionCollection()->actions()) {
         const QString nome = QString(a->text()).remove(QLatin1Char('&'));
@@ -1606,7 +1621,7 @@ void AtritoJanela::abreBusca()
         for (int curto : {0, 5, 4}) {
         if (!o.isEmpty()) break;
         for (Achado a : tudo) {
-            const QString n = limpo(a.nome), resto = limpo(a.onde + QLatin1Char(' ') + a.busca);
+            const QString n = limpo(a.nome), resto = limpo(a.onde + QLatin1Char(' ') + a.busca + QLatin1Char(' ') + a.tecla + (a.tecla.contains(QLatin1String("Ctrl")) ? T(" control") : QString()));
             bool ok = true;
             for (const QString &inteira : pal) {
                 const QString p = curto ? inteira.left(curto) : inteira;
@@ -1677,11 +1692,55 @@ void AtritoJanela::abreAtalhos()
     QList<QPair<QString, QString>> f, c;
     for (const QJsonValue &v : AtritoEstado::dados().value(QLatin1String("ferramentas")).toArray()) f << qMakePair(v.toObject().value(QLatin1String("nome")).toString(), v.toObject().value(QLatin1String("tecla")).toString());
     tabela(a, T("Ferramentas"), f);
-    tabela(b, T("Enquanto desenha"), {{T("Mover a página"), T("Espaço")}, {T("Pegar cor"), T("Alt")}, {T("Mudar o tamanho do pincel"), T("Shift + arrastar")}, {T("Pincel menor ou maior"), T("[  ]")},
-                                      {T("Trocar as duas cores"), T("X")}, {T("Aproximar"), T("Roda do mouse")}, {T("Girar a página"), T("Shift + Espaço")}});
+    QList<QPair<QString, QString>> gestos;
+    for (const Gesto &x : GESTOS) gestos << qMakePair(T(x.nome), T(x.como));
+    gestos << qMakePair(T("Pincel menor ou maior"), T("[  ]")) << qMakePair(T("Trocar as duas cores"), T("X"));
+    tabela(b, T("Em cima da página"), gestos);
     for (const char *i : {"desfazer", "refazer", "buscar", "novo", "cnova", "crec", "transformar", "snada", "ajustar", "espelhar", "cheia"}) c << qMakePair(m_cmd.value(T(i)).nome, m_cmd.value(T(i)).tecla);
     tabela(b, T("Comandos"), c);
-    abreFolha(T("Atalhos do teclado"), w, 840);
+    abreFolha(T("Atalhos e gestos"), w, 880);
+}
+
+void AtritoJanela::abrePaginas()
+{
+    KisConfig cfg(true);
+    const int largura = qMin(width() - 48, 1700);
+    AtritoMesa *mesa = new AtritoMesa(m_motor);
+    QWidget *w = new QWidget;
+    QVBoxLayout *l = new QVBoxLayout(w);
+    l->setContentsMargins(0, 0, 0, 0);
+    l->setSpacing(0);
+    QHBoxLayout *h = new QHBoxLayout;
+    h->setContentsMargins(14, 10, 14, 10);
+    h->setSpacing(6);
+    h->addWidget(new Rotulo(T("Clique para abrir a página. Arraste para mudar a ordem."), texto(14)), 1, Qt::AlignVCenter);
+    Liga *capa = new Liga(T("Página 1 sozinha, como capa"), QString(), 230);
+    capa->setLigado(cfg.readEntry<bool>(QStringLiteral("AtritoMesaCapa"), true));
+    h->addWidget(capa);
+    Rolagem *r = new Rolagem(true);
+    const int altura = qMax(240, height() * 74 / 100);
+    r->setFixedHeight(altura);
+    auto tamanho = [mesa, h, altura, this](const QString &t, double k) {
+        Botao *b = new Botao(Botao::Relevo, t);
+        b->setLargura(32);
+        connect(b, &Botao::clicked, mesa, [mesa, k] { mesa->setAlturaDaPagina(qRound(mesa->alturaDaPagina() * k)); KisConfig(false).writeEntry<int>(QStringLiteral("AtritoMesaAltura"), mesa->alturaDaPagina()); });
+        h->addWidget(b);
+    };
+    tamanho(QString(QChar(0x2212)), 1 / 1.25);
+    tamanho(QStringLiteral("+"), 1.25);
+    l->addLayout(h);
+    r->setConteudo(mesa);
+    l->addWidget(r);
+    mesa->setCapa(capa->ligado());
+    mesa->setAlturaDaPagina(cfg.readEntry<int>(QStringLiteral("AtritoMesaAltura"), qMin(440, altura - 70)));
+    connect(capa, &Liga::clicked, mesa, [mesa, capa] { capa->setLigado(!capa->ligado()); mesa->setCapa(capa->ligado()); KisConfig(false).writeEntry<bool>(QStringLiteral("AtritoMesaCapa"), capa->ligado()); });
+    connect(mesa, &AtritoMesa::mudouOrdem, m_tira, &AtritoTira::refaz);
+    connect(mesa, &AtritoMesa::escolheu, this, [this](int i) {
+        KisDocument *d = AtritoTira::paginas(m_motor).value(i);
+        fechaFolha();
+        if (d) m_motor->mostra(d);
+    }, Qt::QueuedConnection);
+    abreFolha(T("Todas as páginas"), w, largura);
 }
 
 void AtritoJanela::abreFalas()

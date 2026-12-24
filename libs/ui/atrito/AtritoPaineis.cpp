@@ -811,6 +811,10 @@ AtritoTira::AtritoTira(AtritoMotor *motor, QWidget *pai) : QWidget(pai), m_motor
     g->setSpacing(4);
     const QStringList b[] = {{QStringLiteral("Página"), QStringLiteral("mais"), QStringLiteral("pnova")}, {QStringLiteral("Duplicar"), QString(), QStringLiteral("pdup")},
                              {QStringLiteral("Modelos"), QString(), QStringLiteral("modelos")}, {QStringLiteral("Fechar"), QString(), QStringLiteral("papaga")}};
+    Botao *todas = new Botao(Botao::Relevo, QStringLiteral("Ver todas as páginas"));
+    todas->setTamanhoDoTexto(13);
+    connect(todas, &Botao::clicked, this, [] { AtritoJanela::instancia()->roda(QStringLiteral("paginas")); });
+    g->addWidget(todas, 2, 0, 1, 2);
     for (int i = 0; i < 4; i++) {
         Botao *q = new Botao(Botao::Relevo, b[i][0], b[i][1]);
         q->setTamanhoDoTexto(13);
@@ -830,12 +834,24 @@ AtritoTira::AtritoTira(AtritoMotor *motor, QWidget *pai) : QWidget(pai), m_motor
     connect(motor, &AtritoMotor::mudouImagem, this, &AtritoTira::atualizaAtual);
 }
 
+static QList<QPointer<KisDocument>> &ordemDasPaginas() { static QList<QPointer<KisDocument>> o; return o; }
+
+void AtritoTira::setOrdem(const QList<KisDocument *> &ordem)
+{
+    ordemDasPaginas().clear();
+    for (KisDocument *d : ordem) ordemDasPaginas() << QPointer<KisDocument>(d);
+}
+
 QList<KisDocument *> AtritoTira::paginas(AtritoMotor *motor)
 {
     QList<KisDocument *> l;
     for (QPointer<KisView> v : KisPart::instance()->views()) {
         if (v && v->mainWindow() == motor->janela() && !l.contains(v->document())) l << v->document();
     }
+    // as arrumadas à mão vêm primeiro, na ordem delas; as novas entram no fim
+    QList<KisDocument *> r;
+    for (const QPointer<KisDocument> &d : ordemDasPaginas()) if (d && l.removeAll(d.data())) r << d.data();
+    l = r + l;
     return l;
 }
 
@@ -912,6 +928,158 @@ void AtritoTira::atualizaAtual()
         if (b && b->doc() == m_motor->documento()) b->refaz();
     }
 }
+
+//-------------------------------------------------------------- todas as páginas
+
+AtritoMesa::AtritoMesa(AtritoMotor *motor, QWidget *pai) : QWidget(pai), m_motor(motor)
+{
+    setMouseTracking(true);
+    for (KisDocument *d : AtritoTira::paginas(motor)) {
+        Folha f;
+        f.doc = d;
+        if (KisImageSP i = d->image()) {
+            const QSize s = i->size().scaled(1400, 900, Qt::KeepAspectRatio);
+            f.img = QImage(s, QImage::Format_RGB32);
+            f.img.fill(Qt::white);
+            QPainter(&f.img).drawImage(0, 0, i->convertToQImage(s, nullptr));
+        }
+        m_folhas << f;
+    }
+}
+
+void AtritoMesa::setAlturaDaPagina(int h) { m_alt = qBound(160, h, 900); arruma(m_larg); }
+void AtritoMesa::setCapa(bool v) { m_capa = v; arruma(m_larg); }
+
+void AtritoMesa::arruma(int largura)
+{
+    m_larg = largura;
+    const int vao = 34, pe = 30;
+    auto larg = [&](int i) { const QSize s = m_folhas[i].img.size(); return s.height() > 0 ? qMax(40, qRound(m_alt * double(s.width()) / s.height())) : m_alt * 2 / 3; };
+    // os pares: com capa, a página 1 fica sozinha do lado direito
+    QList<QPair<int, int>> pares;
+    int i = 0;
+    if (m_capa && !m_folhas.isEmpty()) { pares << qMakePair(-1, 0); i = 1; }
+    for (; i < m_folhas.size(); i += 2) pares << qMakePair(i, i + 1 < m_folhas.size() ? i + 1 : -1);
+    int x = 20, y = 18, fim = 20;
+    for (const auto &p : pares) {
+        const int a = p.first >= 0 ? larg(p.first) : larg(p.second), b = p.second >= 0 ? larg(p.second) : larg(p.first);
+        if (x > 20 && x + a + b + 20 > largura) { x = 20; y += m_alt + pe + 14; }
+        if (p.first >= 0) m_folhas[p.first].r = QRect(x, y, a, m_alt);
+        if (p.second >= 0) m_folhas[p.second].r = QRect(x + a, y, b, m_alt);
+        fim = qMax(fim, x + a + b);
+        x += a + b + vao;
+    }
+    // o conjunto fica no meio da tela
+    for (Folha &f : m_folhas) f.r.translate(qMax(0, (largura - fim - 20) / 2), 0);
+    setMinimumHeight(y + m_alt + pe + 10);
+    update();
+}
+
+void AtritoMesa::resizeEvent(QResizeEvent *) { if (width() != m_larg) arruma(width()); }
+
+int AtritoMesa::paginaEm(const QPoint &p) const
+{
+    for (int i = 0; i < m_folhas.size(); i++) if (m_folhas[i].r.adjusted(0, 0, 0, 26).contains(p)) return i;
+    return -1;
+}
+
+int AtritoMesa::vagaEm(const QPoint &p) const
+{
+    int melhor = -1;
+    double menos = 1e12;
+    for (int i = 0; i < m_folhas.size(); i++) {
+        const QRect r = m_folhas[i].r;
+        const double d = QLineF(p, r.center()).length();
+        if (d < menos) { menos = d; melhor = p.x() < r.center().x() ? i : i + 1; }
+    }
+    return melhor;
+}
+
+void AtritoMesa::paintEvent(QPaintEvent *)
+{
+    QPainter p(this);
+    p.setRenderHint(QPainter::SmoothPixmapTransform);
+    p.fillRect(rect(), cores().palco);
+    for (int i = 0; i < m_folhas.size(); i++) {
+        const Folha &f = m_folhas[i];
+        const bool atual = f.doc == m_motor->documento();
+        p.setOpacity(m_arrasta && i == m_pega ? .35 : 1);
+        p.fillRect(f.r.adjusted(-1, -1, 1, 1), cores().linha);
+        p.drawImage(f.r, f.img);
+        if (atual || i == m_sobre) {
+            p.setPen(QPen(atual ? preto() : cores().linha, 3));
+            p.drawRect(f.r.adjusted(1, 1, -2, -2));
+        }
+        const QRect n(f.r.center().x() - 16, f.r.bottom() + 6, 32, 19);
+        if (atual) p.fillRect(n, preto());
+        p.setPen(atual ? QColor(Qt::white) : cores().tinta);
+        pintaTexto(p, texto(14, atual), n, QString::number(i + 1), Qt::AlignHCenter);
+    }
+    p.setOpacity(1);
+    if (!m_arrasta || m_pega < 0) return;
+    if (m_vaga >= 0) {   // onde a página vai cair
+        const bool fim = m_vaga >= m_folhas.size();
+        const QRect r = m_folhas[fim ? m_folhas.size() - 1 : m_vaga].r;
+        const QRect barra((fim ? r.right() : r.left()) - 4, r.top() - 6, 8, r.height() + 12);
+        p.fillRect(barra, preto());
+        p.fillRect(barra.adjusted(2, 2, -2, -2), QColor(0xed, 0xff, 0x00));
+    }
+    const QSize s = m_folhas[m_pega].r.size().scaled(220, 220, Qt::KeepAspectRatio);
+    const QRect solta(m_agora - QPoint(s.width() / 2, s.height() / 2), s);
+    p.fillRect(solta.adjusted(-2, -2, 4, 4), preto());
+    p.drawImage(solta, m_folhas[m_pega].img);
+}
+
+void AtritoMesa::mousePressEvent(QMouseEvent *e)
+{
+    if (e->button() != Qt::LeftButton) return;
+    m_pega = paginaEm(e->pos());
+    m_ini = m_agora = e->pos();
+    m_arrasta = false;
+}
+
+void AtritoMesa::mouseMoveEvent(QMouseEvent *e)
+{
+    m_agora = e->pos();
+    if (m_pega >= 0 && (e->buttons() & Qt::LeftButton)) {
+        if (!m_arrasta && (m_agora - m_ini).manhattanLength() > 10 && m_folhas.size() > 1) { m_arrasta = true; setCursor(Qt::ClosedHandCursor); }
+        if (m_arrasta) {
+            m_vaga = vagaEm(m_agora);
+            for (QWidget *w = parentWidget(); w; w = w->parentWidget()) if (Rolagem *r = qobject_cast<Rolagem *>(w)) { r->ensureVisible(m_agora.x(), m_agora.y(), 0, 50); break; }
+            update();
+        }
+        return;
+    }
+    const int s = paginaEm(m_agora);
+    if (s != m_sobre) { m_sobre = s; setCursor(s >= 0 ? Qt::PointingHandCursor : Qt::ArrowCursor); update(); }
+}
+
+void AtritoMesa::mouseReleaseEvent(QMouseEvent *e)
+{
+    if (e->button() != Qt::LeftButton) return;
+    const int de = m_pega, para = m_vaga;
+    const bool arrastou = m_arrasta;
+    m_pega = m_vaga = -1;
+    m_arrasta = false;
+    setCursor(Qt::ArrowCursor);
+    if (de < 0) return;
+    if (!arrastou) {
+        if (paginaEm(e->pos()) == de) Q_EMIT escolheu(de);
+        return;
+    }
+    if (para >= 0 && para != de && para != de + 1) {
+        m_folhas.insert(para > de ? para - 1 : para, m_folhas.takeAt(de));
+        QList<KisDocument *> o;
+        for (const Folha &f : m_folhas) if (f.doc) o << f.doc.data();
+        AtritoTira::setOrdem(o);
+        arruma(m_larg);
+        m_sobre = paginaEm(e->pos());
+        Q_EMIT mudouOrdem();
+    }
+    update();
+}
+
+void AtritoMesa::leaveEvent(QEvent *) { m_sobre = -1; update(); }
 
 //-------------------------------------------------------------- tela inicial
 

@@ -18,6 +18,7 @@
 
 #include <QColor>
 #include <QImage>
+#include <QLineF>
 #include <QList>
 #include <QPainterPath>
 #include <QPolygonF>
@@ -54,7 +55,24 @@ KRITAUI_EXPORT KisShapeLayer *camadaDeVetor(KisView *v, const QString &nome);
 
 // quadros
 KRITAUI_EXPORT QList<QPolygonF> quadros(KisImageSP img, double *borda = nullptr);
-KRITAUI_EXPORT void setQuadros(KisView *v, const QList<QPolygonF> &quadros, double borda, const QString &nomeNoDesfazer);
+/// aoVivo: mudanças seguidas (arrastando um controle) viram um passo só no desfazer
+KRITAUI_EXPORT void setQuadros(KisView *v, const QList<QPolygonF> &quadros, double borda, const QString &nomeNoDesfazer, bool aoVivo = false);
+/// Um lado de um quadro: do vértice i ao seguinte
+struct Lado {
+    int quadro {-1}, i {-1};
+    bool vale() const { return quadro >= 0; }
+    bool operator==(const Lado &o) const { return quadro == o.quadro && i == o.i; }
+};
+/// O lado mais perto do ponto, até a distância dada. Na calha, vale o lado mais perto que tem outro na frente
+KRITAUI_EXPORT Lado ladoEm(const QList<QPolygonF> &quadros, const QPointF &p, double perto, double calhaMaxima);
+/// O lado e todos os que andam com ele: os que ficam do outro lado da calha, e assim por diante
+KRITAUI_EXPORT QList<Lado> ladosJuntos(const QList<QPolygonF> &quadros, const Lado &l, double calhaMaxima);
+/// Para onde o lado aponta (para fora do quadro)
+KRITAUI_EXPORT QPointF normalDoLado(const QList<QPolygonF> &quadros, const Lado &l);
+/// Anda com os lados na direção n. Devolve lista vazia se algum quadro ficaria fino demais
+KRITAUI_EXPORT QList<QPolygonF> andaLados(const QList<QPolygonF> &quadros, const QList<Lado> &lados, const QPointF &n, double k, double menor);
+/// Muda o espaço entre os quadros sem mexer no desenho deles. Medidas em pixels; negativo deixa como está
+KRITAUI_EXPORT QList<QPolygonF> comCalha(const QList<QPolygonF> &quadros, double calhaH, double calhaV, double calhaMaxima, double menor);
 KRITAUI_EXPORT int quadroEm(const QList<QPolygonF> &quadros, const QPointF &p);
 KRITAUI_EXPORT QList<QPolygonF> modelo(int i, const QRectF &area, double calhaH, double calhaV);
 KRITAUI_EXPORT QRectF areaUtil(KisImageSP img);
@@ -75,7 +93,7 @@ KRITAUI_EXPORT double tom(const QString &tipo, double x, double y, double densid
 struct Encher { int tolerancia {25}, vao {3}, entra {1}; bool todas {true}; };
 KRITAUI_EXPORT KisSelectionSP areaEm(KisView *v, const QPoint &p, const Encher &e);
 KRITAUI_EXPORT bool enche(KisView *v, const QPoint &p, const Encher &e);
-KRITAUI_EXPORT bool reticula(KisView *v, const QPoint &p, const QString &tipo, double densidade, double lpi, double angulo, int vao);
+KRITAUI_EXPORT bool reticula(KisView *v, const QPoint &p, const QString &tipo, double densidade, double lpi, double angulo, int vao, const QLineF &direcao = QLineF(), bool inverte = false);
 KRITAUI_EXPORT QPainterPath linhasDeAcao(const QString &tipo, const QPointF &a, const QPointF &b, const QRectF &area, int quantas, double espessura, double irregular, int semente);
 KRITAUI_EXPORT bool poeLinhas(KisView *v, const QPainterPath &linhas, const QPolygonF &dentro, bool fundoPreto);
 KRITAUI_EXPORT bool poeForma(KisView *v, const QPainterPath &forma, double espessura, bool cheia);

@@ -186,7 +186,9 @@ class AtritoTira : public QWidget
     Q_OBJECT
 public:
     explicit AtritoTira(AtritoMotor *motor, QWidget *pai = nullptr);
+    /// As páginas abertas, na ordem que a pessoa arrumou
     static QList<class KisDocument *> paginas(AtritoMotor *motor);
+    static void setOrdem(const QList<class KisDocument *> &ordem);
 public Q_SLOTS:
     void refaz();
     void atualizaAtual();
@@ -194,6 +196,38 @@ private:
     AtritoMotor *m_motor;
     QWidget *m_dentro;
     QList<QPair<QPointer<QObject>, Atrito::Botao *>> m_botoes;
+};
+
+/// Todas as páginas, grandes e em pares, como o gibi aberto. Clicar abre; arrastar muda a ordem
+class AtritoMesa : public QWidget
+{
+    Q_OBJECT
+public:
+    explicit AtritoMesa(AtritoMotor *motor, QWidget *pai = nullptr);
+    void setAlturaDaPagina(int h);
+    int alturaDaPagina() const { return m_alt; }
+    void setCapa(bool v);
+    /// Refaz as contas para a largura que existe na tela
+    void arruma(int largura);
+Q_SIGNALS:
+    void escolheu(int i);
+    void mudouOrdem();
+protected:
+    void paintEvent(QPaintEvent *) override;
+    void mousePressEvent(QMouseEvent *e) override;
+    void mouseMoveEvent(QMouseEvent *e) override;
+    void mouseReleaseEvent(QMouseEvent *e) override;
+    void leaveEvent(QEvent *) override;
+    void resizeEvent(QResizeEvent *) override;
+private:
+    int paginaEm(const QPoint &p) const;
+    int vagaEm(const QPoint &p) const;
+    struct Folha { QPointer<class KisDocument> doc; QImage img; QRect r; };
+    AtritoMotor *m_motor;
+    QList<Folha> m_folhas;
+    int m_alt {440}, m_larg {900}, m_pega {-1}, m_vaga {-1}, m_sobre {-1};
+    bool m_capa {true}, m_arrasta {false};
+    QPoint m_ini, m_agora;
 };
 
 class AtritoInicio : public QWidget

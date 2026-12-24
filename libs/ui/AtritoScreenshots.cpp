@@ -83,6 +83,19 @@ AtritoScreenshots::AtritoScreenshots(KisMainWindow *mainWindow, const QString &f
     add(4000, [this] { shoot(QStringLiteral("02-quadrinhos")); });
     add(500, [] { AtritoEstado::instance()->escolhe(QStringLiteral("caneta"), QStringLiteral("gpen")); });
     add(2500, [this] { shoot(QStringLiteral("03-caneta")); });
+    add(500, [this, janela] {
+        KisView *v = janela()->motor()->vista();
+        if (!v) return;
+        const QSize t = v->image()->size();
+        const QPointF p(t.width() * .3, t.height() * .8);
+        const bool ok = AtritoPagina::reticula(v, p.toPoint(), QStringLiteral("grad"), .5, 45, 45, 6, QLineF(p, p + QPointF(t.width() * .3, -t.height() * .1)), false);
+        note(QStringLiteral("retícula em degradê: %1").arg(ok ? QStringLiteral("ok") : QStringLiteral("falhou")));
+    });
+    add(1500, [novo] { novo("quadrinhos", 0); });
+    add(4000, [novo] { novo("quadrinhos", 0); });
+    add(4000, [janela] { janela()->roda(QStringLiteral("paginas")); });
+    add(2000, [this, janela] { shoot(QStringLiteral("08-paginas")); janela()->fechaFolha(); janela()->roda(QStringLiteral("atalhos")); });
+    add(1500, [this, janela] { shoot(QStringLiteral("09-atalhos")); janela()->fechaFolha(); });
     add(500, [novo] { novo("ilustracao", 0); });
     add(6000, [this] { shoot(QStringLiteral("04-ilustracao")); });
     add(500, [janela] { janela()->roda(QStringLiteral("buscar")); });

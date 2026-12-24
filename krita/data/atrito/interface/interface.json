@@ -1921,7 +1921,7 @@
     {
      "id": "modelos",
      "nome": "Modelos de página",
-     "sobre": "Escolha uma divisão pronta abaixo.",
+     "sobre": "Depois de escolher, puxe a calha ou os cantos para ajustar com a mão.",
      "motor": "Atrito/Ferramenta",
      "ajustes": [
       {
@@ -2396,6 +2396,12 @@
        "v": 30
       },
       {
+       "k": "inv",
+       "nome": "Inverter: do claro para o escuro",
+       "tipo": "liga",
+       "v": false
+      },
+      {
        "k": "lpi",
        "nome": "Linhas por polegada",
        "tipo": "faixa",
@@ -2424,7 +2430,8 @@
        "dica": "Não deixa a cor escapar por falhas pequenas.",
        "v": 3
       }
-     ]
+     ],
+     "sobre": "Arraste dentro do quadro: começa escuro e vai clareando para onde você puxar. Só clicar faz de cima para baixo."
     }
    ]
   },

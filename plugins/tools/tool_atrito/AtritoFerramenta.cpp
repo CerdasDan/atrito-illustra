@@ -49,6 +49,10 @@ AtritoFerramenta::AtritoFerramenta(KoCanvasBase *canvas)
     setObjectName(QStringLiteral("atrito_ferramenta"));
     connect(estado(), &AtritoEstado::mudouFerramenta, this, &AtritoFerramenta::mudouFerramenta);
     connect(estado(), &AtritoEstado::mudouValor, this, &AtritoFerramenta::mudouValor);
+    m_tCalha = new QTimer(this);
+    m_tCalha->setSingleShot(true);
+    m_tCalha->setInterval(50);
+    connect(m_tCalha, &QTimer::timeout, this, &AtritoFerramenta::aplicaCalha);
 }
 
 AtritoFerramenta::~AtritoFerramenta() { delete m_edita; }
@@ -100,16 +104,59 @@ void AtritoFerramenta::mudouFerramenta()
     // escolher outro tipo é começar outro balão: o que estava escolhido fica como está
     if (!usa("objeto") || estado()->tipo() != m_tipoAntes) m_temBalao = false;
     m_tipoAntes = estado()->tipo();
-    if (!usa("objeto") && !usa("requadro")) m_quadro = -1;
+    if (!mexeEmQuadros()) m_quadro = -1;
     estado()->aoApagar = [this] { return apaga(); };
     const bool mao = usa("mao");
-    setCursor(mao ? Qt::OpenHandCursor : usa("texto") ? Qt::IBeamCursor : usa("objeto") ? Qt::ArrowCursor : Qt::CrossCursor);
+    setCursor(mao ? Qt::OpenHandCursor : usa("texto") ? Qt::IBeamCursor : usa("objeto") || mexeEmQuadros() ? Qt::ArrowCursor : Qt::CrossCursor);
     if (img()) m_quadros = AtritoPagina::quadros(img(), &m_borda);
+    refresca();
+}
+
+bool AtritoFerramenta::mexeEmQuadros() const { return (usa("objeto") && tipo("obj")) || (usa("requadro") && tipo("modelos")); }
+
+bool AtritoFerramenta::pegaLado(const QPointF &p)
+{
+    const AtritoPagina::Lado l = AtritoPagina::ladoEm(m_quadros, p, 8 * escala(), AtritoPagina::mm(img(), 21));
+    if (!l.vale()) return false;
+    m_lados = AtritoPagina::ladosJuntos(m_quadros, l, AtritoPagina::mm(img(), 21));
+    m_normal = AtritoPagina::normalDoLado(m_quadros, l);
+    m_quadro = l.quadro;
+    m_quadrosAntes = m_quadros;
+    m_pega = Aresta;
+    return true;
+}
+
+void AtritoFerramenta::aplicaCalha()
+{
+    const bool h = m_calhaH, v = m_calhaV;
+    m_calhaH = m_calhaV = false;
+    if (!m_ativa || !vista() || !usa("requadro") || m_pega != Nada) return;
+    if (AtritoJanela::instancia() && AtritoJanela::instancia()->motor()->vista() != vista()) return;
+    double borda = 0;
+    const QList<QPolygonF> antes = AtritoPagina::quadros(img(), &borda);
+    if (antes.isEmpty()) return;
+    const AtritoEstado *s = estado();
+    QList<QPolygonF> novos = antes;
+    if (h || v) {
+        novos = AtritoPagina::comCalha(antes, h ? AtritoPagina::mm(img(), s->inteiro(QStringLiteral("calhah"))) : -1, v ? AtritoPagina::mm(img(), s->inteiro(QStringLiteral("calhav"))) : -1,
+                                       AtritoPagina::mm(img(), 21), AtritoPagina::mm(img(), 5));
+        if (novos.isEmpty()) return avisa("Os quadros não cabem com essa calha");
+    }
+    AtritoPagina::setQuadros(vista(), novos, s->inteiro(QStringLiteral("esp")), h || v ? T("Calha dos quadros") : T("Borda dos quadros"), true);
+    m_quadros = novos;
     refresca();
 }
 
 void AtritoFerramenta::mudouValor(const QString &k)
 {
+    if (m_ativa && usa("requadro") && (k == QLatin1String("calhah") || k == QLatin1String("calhav") || k == QLatin1String("esp"))) {
+        // a página tem uma calha só: cortar, quadro novo e modelos andam juntos
+        for (const char *t : {"cortar", "novo", "modelos"}) estado()->setValorDe(QStringLiteral("requadro"), QLatin1String(t), k, estado()->valor(k));
+        m_calhaH |= k == QLatin1String("calhah");
+        m_calhaV |= k == QLatin1String("calhav");
+        if (!m_tCalha->isActive()) m_tCalha->start();
+        return;
+    }
     if (m_ativa && k == QLatin1String("lados") && AtritoJanela::instancia()) AtritoJanela::instancia()->motor()->mudaLados(estado()->inteiro(k));
     if (m_ativa && k == QLatin1String("raios") && canvas()) {
         for (KisPaintingAssistantSP a : static_cast<KisCanvas2 *>(canvas())->paintingAssistantsDecoration()->assistants()) poeLinhasDaRegua(a, estado()->inteiro(k));
@@ -173,12 +220,7 @@ bool AtritoFerramenta::pegaExistente(const QPointF &p, bool soSelecionado)
     }
     if (m_quadro >= 0 && m_quadro < m_quadros.size()) {
         const QPolygonF &q = m_quadros[m_quadro];
-        for (int i = 0; i < q.size(); i++) if (junto(q[i])) { m_pega = Vertice; m_indice = i; m_quadroAntes = q; return true; }
-        for (int i = 0; i < q.size(); i++) {
-            const QPointF a = q[i], b = q[(i + 1) % q.size()], d = b - a;
-            const double L2 = QPointF::dotProduct(d, d), t = L2 > 0 ? qBound(0.0, QPointF::dotProduct(p - a, d) / L2, 1.0) : 0;
-            if (QLineF(p, a + d * t).length() < 8 * z) { m_pega = Aresta; m_indice = i; m_quadroAntes = q; return true; }
-        }
+        for (int i = 0; i < q.size(); i++) if (junto(q[i])) { m_pega = Vertice; m_indice = i; return true; }
     }
     if ((usa("objeto") || usa("regua")) && estado()->mostraReguas()) {
         KisCanvas2 *c = static_cast<KisCanvas2 *>(canvas());
@@ -213,7 +255,7 @@ bool AtritoFerramenta::apaga()
         refresca();
         return true;
     }
-    if (m_quadro >= 0 && m_quadro < m_quadros.size() && usa("objeto")) {
+    if (m_quadro >= 0 && m_quadro < m_quadros.size() && mexeEmQuadros()) {
         m_quadros.removeAt(m_quadro);
         m_quadro = -1;
         AtritoPagina::setQuadros(vista(), m_quadros, m_borda, T("Apagar quadro"));
@@ -455,8 +497,8 @@ void AtritoFerramenta::beginPrimaryAction(KoPointerEvent *e)
     if (usa("objeto")) {
         if (pegaExistente(p, false)) return refresca();
         m_temBalao = false;
-        m_quadro = AtritoPagina::quadroEm(m_quadros, p);
-        if (m_quadro >= 0) pegaExistente(p, true);
+        if (mexeEmQuadros() && pegaLado(p)) return refresca();
+        m_quadro = mexeEmQuadros() ? AtritoPagina::quadroEm(m_quadros, p) : -1;
         return refresca();
     }
     if (usa("balao")) {
@@ -482,7 +524,13 @@ void AtritoFerramenta::beginPrimaryAction(KoPointerEvent *e)
         return;
     }
     if (usa("regua") && pegaExistente(p, true) && m_pega == Alca) return;
-    if (usa("requadro") && tipo("modelos")) return avisa("Escolha uma divisão pronta na coluna ao lado");
+    if (usa("requadro") && tipo("modelos")) {
+        if (m_quadros.isEmpty()) return avisa("Escolha uma divisão pronta na coluna ao lado");
+        m_temBalao = false;
+        if (pegaExistente(p, true) || pegaLado(p)) return refresca();
+        m_quadro = AtritoPagina::quadroEm(m_quadros, p);
+        return refresca();
+    }
     m_pega = Cria;
 }
 
@@ -525,13 +573,9 @@ void AtritoFerramenta::continuePrimaryAction(KoPointerEvent *e)
         m_quadros[m_quadro][m_indice] = p;
         break;
     case Aresta: {
-        const int j = (m_indice + 1) % m_quadroAntes.size();
-        const QPointF a = m_quadroAntes[m_indice], b = m_quadroAntes[j];
-        const double L = qMax(1.0, QLineF(a, b).length());
-        const QPointF n(-(b - a).y() / L, (b - a).x() / L);
-        const double k = QPointF::dotProduct(d, n);
-        m_quadros[m_quadro][m_indice] = a + n * k;
-        m_quadros[m_quadro][j] = b + n * k;
+        // a calha anda inteira: os quadros dos dois lados acompanham e o espaço entre eles fica igual
+        const QList<QPolygonF> novos = AtritoPagina::andaLados(m_quadrosAntes, m_lados, m_normal, QPointF::dotProduct(d, m_normal), AtritoPagina::mm(img(), 5));
+        if (!novos.isEmpty()) m_quadros = novos;
         break;
     }
     case Alca: {
@@ -612,8 +656,11 @@ void AtritoFerramenta::endPrimaryAction(KoPointerEvent *e)
         en.entra = s->inteiro(QStringLiteral("exp"));
         if (!AtritoPagina::enche(v, m_b.toPoint(), en)) avisa("Escolha uma camada de desenho destravada");
     } else if (usa("reticula")) {
-        if (!m_quadros.isEmpty() && AtritoPagina::quadroEm(m_quadros, m_b) < 0) avisa("Clique dentro de um quadro: a calha fica branca");
-        else if (AtritoPagina::reticula(v, m_b.toPoint(), s->tipo(), s->inteiro(QStringLiteral("dens")) / 100.0, s->inteiro(QStringLiteral("lpi")), s->inteiro(QStringLiteral("ang")), s->inteiro(QStringLiteral("vao")))) {
+        // no degradê, arrastar diz para onde ele vai; nos outros, vale onde soltou
+        const bool puxou = tipo("grad") && m_arrastou;
+        const QPointF onde = puxou ? m_a : m_b;
+        if (!m_quadros.isEmpty() && AtritoPagina::quadroEm(m_quadros, onde) < 0) avisa("Clique dentro de um quadro: a calha fica branca");
+        else if (AtritoPagina::reticula(v, onde.toPoint(), s->tipo(), s->inteiro(QStringLiteral("dens")) / 100.0, s->inteiro(QStringLiteral("lpi")), s->inteiro(QStringLiteral("ang")), s->inteiro(QStringLiteral("vao")), puxou ? QLineF(m_a, m_b) : QLineF(), tipo("grad") && s->ligado(QStringLiteral("inv")))) {
             if (AtritoPagina::camada(img(), T("Retículas"))) avisa("Retícula na camada Retículas");
         } else avisa("Clique numa área fechada, numa camada de desenho destravada");
     } else if (usa("linhas") && m_arrastou) {
@@ -654,6 +701,17 @@ void AtritoFerramenta::beginPrimaryDoubleClickAction(KoPointerEvent *e)
 void AtritoFerramenta::mouseMoveEvent(KoPointerEvent *e)
 {
     KisTool::mouseMoveEvent(e);
+    if (!mexeEmQuadros() || !img() || m_pega != Nada) return;
+    // o cursor avisa o que dá para puxar
+    const QPointF p = convertToPixelCoord(e);
+    Qt::CursorShape forma = Qt::ArrowCursor;
+    const AtritoPagina::Lado l = AtritoPagina::ladoEm(m_quadros, p, 8 * escala(), AtritoPagina::mm(img(), 21));
+    if (l.vale()) {
+        const QPointF n = AtritoPagina::normalDoLado(m_quadros, l);
+        forma = qAbs(n.y()) > qAbs(n.x()) ? Qt::SplitVCursor : Qt::SplitHCursor;
+    }
+    if (m_quadro >= 0 && m_quadro < m_quadros.size()) for (const QPointF &c : m_quadros[m_quadro]) if (QLineF(p, c).length() < 11 * escala()) forma = Qt::SizeAllCursor;
+    if (cursor().shape() != forma) setCursor(forma);
 }
 
 //-------------------------------------------------------------- na tela
@@ -704,7 +762,7 @@ void AtritoFerramenta::paint(QPainter &g, const KoViewConverter &)
         else if (usa("regua") && t == QLatin1String("figura")) p.addRect(r);
         else if (usa("forma") && t == QLatin1String("tri")) { p.addPolygon(QPolygonF({QPointF(r.center().x(), r.top()), r.bottomRight(), r.bottomLeft()})); p.closeSubpath(); }
         else if ((usa("linhas") && t != QLatin1String("veloc")) || (usa("regua") && t == QLatin1String("concentrica")) || (usa("degrade") && t == QLatin1String("radial"))) p.addEllipse(m_a, QLineF(m_a, m_b).length(), QLineF(m_a, m_b).length());
-        else if (!usa("balde") && !usa("reticula")) { p.moveTo(m_a); p.lineTo(m_b); }
+        else if (!usa("balde") && (!usa("reticula") || t == QLatin1String("grad"))) { p.moveTo(m_a); p.lineTo(m_b); }
         if (m_arrastou) risco(g, V(p), usa("requadro") && t == QLatin1String("cortar"));
     }
     if (m_temBalao && !m_edita && (usa("balao") || usa("texto") || usa("objeto"))) {
@@ -716,10 +774,15 @@ void AtritoFerramenta::paint(QPainter &g, const KoViewConverter &)
         for (const QPointF &c : cantos(m_balao)) alca(g, pixelToView(c));
         if (m_balao.rabicho) alca(g, pixelToView(QPointF(m_balao.x + m_balao.rx, m_balao.y + m_balao.ry)), true);
     }
-    if (m_quadro >= 0 && m_quadro < m_quadros.size() && usa("objeto")) {
+    if (m_quadro >= 0 && m_quadro < m_quadros.size() && mexeEmQuadros()) {
         QPainterPath p;
-        p.addPolygon(m_quadros[m_quadro]);
-        p.closeSubpath();
+        for (int i = 0; i < m_quadros.size(); i++) {
+            bool anda = i == m_quadro;
+            if (m_pega == Aresta) for (const AtritoPagina::Lado &l : m_lados) anda |= l.quadro == i;
+            if (!anda) continue;
+            p.addPolygon(m_quadros[i]);
+            p.closeSubpath();
+        }
         risco(g, V(p), true);
         for (const QPointF &c : m_quadros[m_quadro]) alca(g, pixelToView(c));
     }

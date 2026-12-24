@@ -100,6 +100,7 @@ private:
     void abreBusca();
     void abreAtalhos();
     void abreFalas();
+    void abrePaginas();
     void arrumaAjustes();
     void posicionaSoltos();
     Atrito::Botao *botaoDaFerramenta(const QString &id, int largura);

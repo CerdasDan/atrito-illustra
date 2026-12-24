@@ -18,6 +18,10 @@ const ferramentas = Object.entries(d.FERRAMENTAS).map(([id, f]) => ({ id, nome: 
   const curto = { mist: 'Mistura com o fundo' };
   // o que o motor ainda não sabe fazer não aparece na tela
   o.ajustes = (s.props || []).filter(p => !['ponta', 'dur', 'quadro'].includes(p.k)).map(p => { const { v, ...r } = p; if (curto[p.k]) r.nome = curto[p.k]; const w = p.k === 'op' && opac[k] ? opac[k] : v; return w === undefined ? r : { ...r, v: w }; }); if (s.mist !== undefined) o.mistura = true; return o; }) }));
+const tipo = (f, t) => ferramentas.find(x => x.id === f).tipos.find(x => x.id === t);
+tipo('reticula', 'grad').sobre = 'Arraste dentro do quadro: começa escuro e vai clareando para onde você puxar. Só clicar faz de cima para baixo.';
+tipo('reticula', 'grad').ajustes.splice(1, 0, { k: 'inv', nome: 'Inverter: do claro para o escuro', tipo: 'liga', v: false });
+tipo('requadro', 'modelos').sobre = 'Depois de escolher, puxe a calha ou os cantos para ajustar com a mão.';
 const abas = Object.entries(d.ABAS).map(([id, a]) => ({ id, nome: a.nome, icone: a.icone, sobre: a.sobre, inicial: a.ini, grupos: a.grupos.map(([nome, itens]) => ({ nome, itens })) }));
 const tamanhos = Object.fromEntries(Object.entries(d.TAMANHOS).map(([k, l]) => [k, l.map(([nome, w, h, un]) => ({ nome, w, h, un }))]));
 const mist = [['normal', 'Normal'], ['multiply', 'Multiplicar'], ['screen', 'Clarear'], ['overlay', 'Sobrepor'], ['darken', 'Mais escuro'], ['lighten', 'Mais claro'], ['dodge', 'Luz forte'], ['soft_light', 'Luz suave'], ['color', 'Cor'], ['add', 'Somar']].map(([id, nome]) => ({ id, nome }));
