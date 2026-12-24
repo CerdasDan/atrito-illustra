@@ -1,0 +1,4 @@
+idiomas: pt_BR
+fonte: Aleo
+quadros: 4, balões: 1
+retícula em degradê: ok

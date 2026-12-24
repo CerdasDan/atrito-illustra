@@ -1,0 +1,17 @@
+================================================================================
+SESSION: 24 Dec 2026 21:32:31 +0000. Executing D:\a\atrito-illustra\atrito-illustra\pkg\AtritoIllustra\bin\krita.exe
+
+Krita Version: 6.0.6-prealpha (git 3916e09), Qt version compiled: 6.11.3, loaded: 6.11.3. Process ID: 1420
+-- -- -- -- -- -- -- --
+24 Dec 2026 21:32:31 +0000: Style: fusion. Available styles: Windows, Fusion
+24 Dec 2026 21:32:32 +0000: Creating database from scratch (database didn't exist, new schema version: 0.0.18).
+24 Dec 2026 21:32:32 +0000: INFO: detected unstable build of Krita, foreign_keys constraint will be enabled
+24 Dec 2026 21:32:32 +0000: INFO: switch foreign_keys state: 0 -> 1
+24 Dec 2026 21:33:35 +0000: Audio Playback Engine: KisPlaybackEngineQT
+24 Dec 2026 21:33:35 +0000: Non-store package - creating updater
+24 Dec 2026 21:34:04 +0000: Created image "Quadrinho sem nome", 1984 * 3071 pixels, 300 dpi. Color model: 8-bits inteiros/canal RGB/Alfa (sRGB-elle-V2-srgbtrc.icc). Layers: 1
+24 Dec 2026 21:34:20 +0000: Created image "Quadrinho sem nome", 1984 * 3071 pixels, 300 dpi. Color model: 8-bits inteiros/canal RGB/Alfa (sRGB-elle-V2-srgbtrc.icc). Layers: 1
+24 Dec 2026 21:34:26 +0000: Created image "Quadrinho sem nome", 1984 * 3071 pixels, 300 dpi. Color model: 8-bits inteiros/canal RGB/Alfa (sRGB-elle-V2-srgbtrc.icc). Layers: 1
+24 Dec 2026 21:34:37 +0000: Created image "Ilustração sem nome", 2480 * 3508 pixels, 300 dpi. Color model: 8-bits inteiros/canal RGB/Alfa (sRGB-elle-V2-srgbtrc.icc). Layers: 1
+24 Dec 2026 21:34:48 +0000: Created image "Pintura sem nome", 4724 * 3543 pixels, 300 dpi. Color model: 8-bits inteiros/canal RGB/Alfa (sRGB-elle-V2-srgbtrc.icc). Layers: 1
+24 Dec 2026 21:34:52 +0000: SAFE ASSERT (krita): "shape" in file D:/a/atrito-illustra/atrito-illustra/libs/ui/kis_node_manager.cpp, line 166
